@@ -40,7 +40,7 @@ export default function ShortsPage() {
       videoRef.current.play().catch(() => {});
     }
     if (videos[idx]) setLiked(videos[idx].likes?.includes(user?._id));
-  }, [idx, videos]);
+  }, [idx, videos, user?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const prev = () => { if (idx > 0) setIdx(i => i - 1); };
   const next = () => { if (idx < videos.length - 1) setIdx(i => i + 1); };

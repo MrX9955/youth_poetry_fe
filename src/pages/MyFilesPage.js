@@ -43,7 +43,7 @@ export default function MyFilesPage() {
     finally   { setLoading(false); }
   };
 
-  useEffect(() => { fetchData(); }, [tab]);
+  useEffect(() => { fetchData(); }, [tab, fetchData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDelete = async (id) => {
     setDeleting(id);
