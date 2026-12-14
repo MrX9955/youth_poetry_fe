@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import PageLayout from '../components/PageLayout';
@@ -29,7 +29,7 @@ export default function MyFilesPage() {
   const [loading, setLoading]   = useState(false);
   const [deleting, setDeleting] = useState(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true); setSelected(null);
     try {
       if (tab !== 'video') {
@@ -41,9 +41,9 @@ export default function MyFilesPage() {
       }
     } catch { toast.error('Failed to load files'); }
     finally   { setLoading(false); }
-  };
+  }, [tab]);
 
-  useEffect(() => { fetchData(); }, [tab, fetchData]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   const handleDelete = async (id) => {
     setDeleting(id);
