@@ -6,18 +6,15 @@ import { registerUser } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
 
-const DOC_TYPES = ['AADHAR CARD','SCHOOL ID','PAN CARD','RATION CARD','VOTER ID','ANY GOVT PROOF'];
-
 export default function SignupPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [docFile, setDocFile] = useState(null);
   const [step, setStep]       = useState(1);
   const [form, setForm] = useState({
     firstName:'', middleName:'', lastName:'',
     gender:'', mobile:'', email:'', penName:'',
-    password:'', confirmPassword:'', documentType:'',
+    password:'', confirmPassword:'',
   });
   const [showPw, setShowPw] = useState(false);
 
@@ -42,17 +39,8 @@ export default function SignupPage() {
     if (!validateStep2()) return;
     setLoading(true);
     try {
-      let payload;
-      if (docFile) {
-        const fd = new FormData();
-        Object.entries(form).forEach(([k,v]) => { if (k !== 'confirmPassword' && v) fd.append(k, v); });
-        fd.append('document', docFile);
-        payload = fd;
-      } else {
-        const { confirmPassword, ...rest } = form;
-        payload = rest;
-      }
-      const { data } = await registerUser(payload);
+      const { confirmPassword, ...rest } = form;
+      const { data } = await registerUser(rest);
       login(data.user, data.token);
       toast.success('Welcome to Youth Poetry! 🪶');
       navigate('/home');
@@ -99,14 +87,24 @@ export default function SignupPage() {
             </p>
           </div>
 
-          {/* Step indicator */}
+          {/* Step indicator — 2 steps only */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 28 }}>
-            {[1,2,3].map((s, i) => (
+            {[1, 2].map((s, i) => (
               <React.Fragment key={s}>
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: step >= s ? 'linear-gradient(135deg, #5b21b6, #7c3aed)' : 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: step >= s ? '#fff' : 'rgba(255,255,255,0.3)', border: step === s ? '2px solid #c9a84c' : '2px solid transparent', transition: 'all 0.3s', flexShrink: 0 }}>
+                <div style={{
+                  width: 32, height: 32, borderRadius: '50%',
+                  background: step >= s ? 'linear-gradient(135deg, #5b21b6, #7c3aed)' : 'rgba(255,255,255,0.08)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 13, fontWeight: 700,
+                  color: step >= s ? '#fff' : 'rgba(255,255,255,0.3)',
+                  border: step === s ? '2px solid #c9a84c' : '2px solid transparent',
+                  transition: 'all 0.3s', flexShrink: 0,
+                }}>
                   {step > s ? <i className="fa-solid fa-check"></i> : s}
                 </div>
-                {i < 2 && <div style={{ width: 48, height: 2, background: step > s ? 'var(--purple)' : 'rgba(255,255,255,0.08)', transition: 'background 0.3s' }} />}
+                {i < 1 && (
+                  <div style={{ width: 48, height: 2, background: step > s ? 'var(--purple)' : 'rgba(255,255,255,0.08)', transition: 'background 0.3s' }} />
+                )}
               </React.Fragment>
             ))}
           </div>
@@ -122,6 +120,7 @@ export default function SignupPage() {
             <form onSubmit={handleSubmit}>
               <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
 
+                {/* ── Step 1: Personal Info ── */}
                 {step === 1 && (
                   <>
                     <h3 style={{ color: '#fff', fontFamily: 'Cinzel, serif', fontSize: 16, marginBottom: 20 }}>Personal Information</h3>
@@ -165,6 +164,7 @@ export default function SignupPage() {
                   </>
                 )}
 
+                {/* ── Step 2: Password ── */}
                 {step === 2 && (
                   <>
                     <h3 style={{ color: '#fff', fontFamily: 'Cinzel, serif', fontSize: 16, marginBottom: 20 }}>Set Your Password</h3>
@@ -189,29 +189,6 @@ export default function SignupPage() {
                   </>
                 )}
 
-                {step === 3 && (
-                  <>
-                    <h3 style={{ color: '#fff', fontFamily: 'Cinzel, serif', fontSize: 16, marginBottom: 8 }}>Identity Verification</h3>
-                    <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, marginBottom: 20 }}>Upload a valid government ID (optional but recommended for account security).</p>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }} className="signup-doc-grid">
-                      {DOC_TYPES.map(d => (
-                        <label key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: `1.5px solid ${form.documentType===d ? '#7c3aed' : 'rgba(255,255,255,0.1)'}`, background: form.documentType===d ? 'rgba(124,58,237,0.15)' : 'rgba(255,255,255,0.03)', cursor: 'pointer', color: form.documentType===d ? '#a78bfa' : 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: form.documentType===d ? 600 : 400, transition: 'all 0.15s' }}>
-                          <input type="radio" name="documentType" value={d} checked={form.documentType===d} onChange={handle} style={{ display: 'none' }} />
-                          {d}
-                        </label>
-                      ))}
-                    </div>
-                    <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, border: '2px dashed rgba(255,255,255,0.15)', borderRadius: 12, padding: '24px', cursor: 'pointer', color: 'rgba(255,255,255,0.5)', fontSize: 13, background: 'rgba(255,255,255,0.03)', transition: 'all 0.2s' }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.5)'; e.currentTarget.style.color = '#a78bfa'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; e.currentTarget.style.color = 'rgba(255,255,255,0.5)'; }}
-                    >
-                      <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: 28, color: docFile ? '#059669' : undefined }}></i>
-                      <span>{docFile ? <strong style={{ color: '#4ade80' }}>{docFile.name}</strong> : 'Click to upload document'}</span>
-                      <span style={{ fontSize: 11 }}>JPG, PNG, PDF · Max 5MB</span>
-                      <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={e => setDocFile(e.target.files[0])} style={{ display: 'none' }} />
-                    </label>
-                  </>
-                )}
               </motion.div>
 
               {/* Navigation buttons */}
@@ -223,9 +200,9 @@ export default function SignupPage() {
                   </button>
                 ) : <div />}
 
-                {step < 3 ? (
+                {step < 2 ? (
                   <button type="button"
-                    onClick={() => { if (step === 1 && !validateStep1()) return; if (step === 2 && !validateStep2()) return; setStep(s => s + 1); }}
+                    onClick={() => { if (step === 1 && !validateStep1()) return; setStep(s => s + 1); }}
                     style={{ background: 'linear-gradient(135deg, #5b21b6, #7c3aed)', border: 'none', borderRadius: 10, padding: '11px 28px', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7, boxShadow: '0 4px 16px rgba(91,33,182,0.4)' }}>
                     Next <i className="fa-solid fa-arrow-right"></i>
                   </button>
