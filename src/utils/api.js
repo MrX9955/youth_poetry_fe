@@ -28,7 +28,8 @@ API.interceptors.response.use(
 // Auth
 export const registerUser = (data) => API.post('/auth/register', data);
 export const loginUser = (data) => API.post('/auth/login', data);
-export const googleAuth = (credential) => API.post('/auth/google', { credential });
+export const googleAuth       = (credential) => API.post('/auth/google', { credential });
+export const googleSignup     = (credential) => API.post('/auth/google-signup', { credential });
 export const getMe = () => API.get('/auth/me');
 export const getUsers = () => API.get('/auth/users');
 export const getFollowing = () => API.get('/auth/following');

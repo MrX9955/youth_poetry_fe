@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
 import toast from 'react-hot-toast';
-import { registerUser, googleAuth } from '../utils/api';
+import { registerUser, googleSignup } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
 
@@ -22,7 +22,7 @@ export default function SignupPage() {
   const handleGoogleSignup = async (credentialResponse) => {
     setLoading(true);
     try {
-      const { data } = await googleAuth(credentialResponse.credential);
+      const { data } = await googleSignup(credentialResponse.credential);
       login(data.user, data.token);
       toast.success(`Welcome to Youth Poetry, ${data.user.firstName}! 🪶`);
       navigate('/home');
