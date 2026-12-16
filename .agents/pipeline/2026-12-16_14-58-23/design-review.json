@@ -1,0 +1,82 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "Design directly contradicts FR-1.1, FR-1.2, FR-1.3 — keeps <GoogleLogin> instead of replacing with useGoogleLogin hook",
+      "location": "Design §Feature 1 — Change section",
+      "summary": "Requirements mandate replacing <GoogleLogin> in SignupPage.js with a custom button using the useGoogleLogin hook. The design instead adds a key prop to the existing <GoogleLogin> component and never uses useGoogleLogin. The design's reasoning (backend only accepts JWT ID tokens, which useGoogleLogin does not return) is factually correct per backend/src/controllers/authController.js, but the design resolves the conflict by silently ignoring the requirements rather than surfacing the incompatibility for a decision. This must be escalated before implementation."
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "Two contradictory handleSubmit snippets — first has a silent empty-string bug for the failed-page number",
+      "location": "Design §Feature 3 — Multi-Page Publish Logic",
+      "summary": "The first handleSubmit pseudocode contains `toast.error(...Failed to publish page ${''}...)` with an acknowledged placeholder. The corrected version with `let i = 0` appears immediately after. Only the corrected version should exist in the design; the broken first version must be removed to avoid ambiguity for the implementer."
+    },
+    {
+      "id": 3,
+      "severity": "HIGH",
+      "title": "Multi-page title uses 'Untitled' fallback with no requirements basis (FR-3.8 says suffix the original title, not substitute it)",
+      "location": "Design §Feature 3 — Multi-Page Publish Logic, pageTitle assignment",
+      "summary": "When M > 1 and the user has entered no title, the design generates `Untitled (Page 1 of 2)`. FR-3.8 only specifies suffixing the original title. Auto-substituting 'Untitled' introduces content the user never typed. Fix: use `title ? `${title} (Page ${i+1} of ${M})` : `(Page ${i+1} of ${M})`."
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "Design misstates @react-oauth/google version as ^0.12.2; package.json declares ^0.12.1",
+      "location": "Design §Overview",
+      "summary": "package.json declares `^0.12.1`. The installed resolved version is 0.12.2. The design incorrectly claims the declared version is ^0.12.2."
+    },
+    {
+      "id": 5,
+      "severity": "MEDIUM",
+      "title": "gridTemplateColumns: '1fr auto' with a 540 px fixed preview crushes the editor column on small desktops before the 768 px breakpoint",
+      "location": "Design §Feature 3 — Layout Structure",
+      "summary": "On viewports ~900 px wide (with sidebar), the editor gets roughly 100 px while the preview takes 540 px. The design should add .write-two-col to the @media (max-width: 1024px) block or change the preview column to minmax(0, 540px) to allow it to shrink before the full collapse."
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "previewPage clamping coverage on draft load is not addressed — design is silent on whether useEffect draft load needs clamping",
+      "location": "Design §Feature 3 — previewPage Clamping and Draft Save",
+      "summary": "Clamping is only added inside handleContentChange. The draft-load useEffect calls setContent directly without clamping previewPage. The design should explicitly confirm the draft-load path is safe (previewPage initialises to 1, all loaded drafts have ≥1 page) to prevent an implementer adding redundant or incorrect clamping logic in the useEffect."
+    },
+    {
+      "id": 7,
+      "severity": "MEDIUM",
+      "title": "File deduplication key `file.name + file.size` has hash-collision risk due to no separator",
+      "location": "Design §Feature 2 — File Selection and Validation, step 1",
+      "summary": "Concatenating name and size without a separator makes 'abc' + 123 == 'abc1' + 23. Fix: use `file.name + '::' + file.size` or add `lastModified` to the key."
+    },
+    {
+      "id": 8,
+      "severity": "MEDIUM",
+      "title": "Font-size justification math uses title-present case as primary scenario; the title is conditionally rendered",
+      "location": "Design §Feature 3 — Preview Panel, font-size paragraph",
+      "summary": "The design calculates available line space assuming the title block always occupies ~40 px, but the title div is only rendered when `{title && ...}`. Without a title, 17 lines fit in the card — still more than the 15-line page budget — so there is no overflow bug, but the stated reasoning is misleading. The design should use the no-title case as the baseline."
+    },
+    {
+      "id": 9,
+      "severity": "NIT",
+      "title": "toast.warning() does not exist in react-hot-toast ^2.4.1",
+      "location": "Design §Feature 2 — File Selection and Validation, step 2",
+      "summary": "react-hot-toast has no warning method. Use `toast('Only the first 10 images are accepted.', { icon: '⚠️' })` or `toast.error(...)` instead."
+    },
+    {
+      "id": 10,
+      "severity": "NIT",
+      "title": "Design says remove AnimatePresence 'entirely' but does not say to remove the import",
+      "location": "Design §Feature 2 — Drop Zone Transition",
+      "summary": "If AnimatePresence is removed from the JSX, its import must also be removed to avoid a lint warning. The design does not state this explicitly."
+    },
+    {
+      "id": 11,
+      "severity": "NIT",
+      "title": ".write-two-col is missing from the @media (max-width: 480px) comma list in index.css",
+      "location": "Design §Feature 3 — Layout Structure, CSS changes",
+      "summary": "upload-two-col and other grid classes are listed together at the 480px breakpoint (index.css line 2115). write-two-col should be added to that same list for consistency."
+    }
+  ]
+}
