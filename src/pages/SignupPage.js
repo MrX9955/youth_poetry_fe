@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { GoogleLogin } from '@react-oauth/google';
 import toast from 'react-hot-toast';
-import { registerUser } from '../utils/api';
+import { registerUser, googleAuth } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
 
@@ -17,6 +18,18 @@ export default function SignupPage() {
     password:'', confirmPassword:'',
   });
   const [showPw, setShowPw] = useState(false);
+
+  const handleGoogleSignup = async (credentialResponse) => {
+    setLoading(true);
+    try {
+      const { data } = await googleAuth(credentialResponse.credential);
+      login(data.user, data.token);
+      toast.success(`Welcome to Youth Poetry, ${data.user.firstName}! 🪶`);
+      navigate('/home');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Google signup failed');
+    } finally { setLoading(false); }
+  };
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -117,6 +130,27 @@ export default function SignupPage() {
             borderRadius: 22,
             padding: '32px 32px',
           }} className="signup-card">
+
+            {/* ── Google Signup ── */}
+            <div style={{ marginBottom: 24 }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+                <GoogleLogin
+                  onSuccess={handleGoogleSignup}
+                  onError={() => toast.error('Google signup failed')}
+                  theme="filled_black"
+                  shape="pill"
+                  size="large"
+                  text="signup_with"
+                  width="300"
+                />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.12)' }} />
+                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', fontWeight: 600, letterSpacing: 1 }}>OR SIGN UP WITH EMAIL</span>
+                <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.12)' }} />
+              </div>
+            </div>
+
             <form onSubmit={handleSubmit}>
               <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
 
