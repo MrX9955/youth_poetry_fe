@@ -71,10 +71,10 @@ export default function HomePage() {
   return (
     <PageLayout>
       {/* ── 3-column wrapper ─────────────────────────────── */}
-      <div style={st.wrap}>
+      <div style={st.wrap} className="hp-wrap">
 
         {/* ═══ LEFT ═══════════════════════════════════════ */}
-        <div style={st.left}>
+        <div style={st.left} className="hp-left">
           {/* top links */}
           <div style={st.leftTop}>
             <button style={st.textLink} onClick={()=>navigate('/write-text')}>Create Event</button>
@@ -97,7 +97,7 @@ export default function HomePage() {
         </div>
 
         {/* ═══ CENTER ══════════════════════════════════════ */}
-        <div style={st.center}>
+        <div style={st.center} className="hp-center">
 
           {/* Stories ── full width of center */}
           <div style={st.storiesBox}>
@@ -134,10 +134,10 @@ export default function HomePage() {
           </div>
 
           {/* Video + Messages ── same row, same height */}
-          <div style={st.mediaRow}>
+          <div style={st.mediaRow} className="hp-media-row">
 
             {/* 9:16 video */}
-            <div style={st.videoBox}>
+            <div style={st.videoBox} className="hp-video-box">
               <div style={st.vidControls}>
                 <button style={st.vidBtn}><i className="fa-solid fa-pause"/></button>
                 <button style={st.vidBtn}><i className="fa-solid fa-volume-high"/></button>
@@ -148,7 +148,7 @@ export default function HomePage() {
             </div>
 
             {/* Messages */}
-            <div style={st.msgBox}>
+            <div style={st.msgBox} className="hp-msg-box">
               {/* Header */}
               <div style={st.msgHeader}>
                 <i className="fa-regular fa-comment-dots"
@@ -206,7 +206,7 @@ export default function HomePage() {
         </div>{/* /center */}
 
         {/* ═══ RIGHT ═══════════════════════════════════════ */}
-        <div style={st.right}>
+        <div style={st.right} className="hp-right">
 
           {/* Suggested */}
           <div style={st.rightCard}>

@@ -118,14 +118,14 @@ export default function SignupPage() {
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: 22,
             padding: '32px 32px',
-          }}>
+          }} className="signup-card">
             <form onSubmit={handleSubmit}>
               <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
 
                 {step === 1 && (
                   <>
                     <h3 style={{ color: '#fff', fontFamily: 'Cinzel, serif', fontSize: 16, marginBottom: 20 }}>Personal Information</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 14 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 14 }} className="signup-name-grid">
                       {[['firstName','First Name *'],['middleName','Middle Name'],['lastName','Last Name *']].map(([n,l]) => (
                         <div key={n}>
                           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: 5 }}>{l}</label>
@@ -146,7 +146,7 @@ export default function SignupPage() {
                         ))}
                       </div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }} className="signup-two-col">
                       {[['mobile','Mobile','tel'],['email','Email *','email']].map(([n,l,t]) => (
                         <div key={n}>
                           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: 5 }}>{l}</label>
@@ -193,7 +193,7 @@ export default function SignupPage() {
                   <>
                     <h3 style={{ color: '#fff', fontFamily: 'Cinzel, serif', fontSize: 16, marginBottom: 8 }}>Identity Verification</h3>
                     <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, marginBottom: 20 }}>Upload a valid government ID (optional but recommended for account security).</p>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }} className="signup-doc-grid">
                       {DOC_TYPES.map(d => (
                         <label key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: `1.5px solid ${form.documentType===d ? '#7c3aed' : 'rgba(255,255,255,0.1)'}`, background: form.documentType===d ? 'rgba(124,58,237,0.15)' : 'rgba(255,255,255,0.03)', cursor: 'pointer', color: form.documentType===d ? '#a78bfa' : 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: form.documentType===d ? 600 : 400, transition: 'all 0.15s' }}>
                           <input type="radio" name="documentType" value={d} checked={form.documentType===d} onChange={handle} style={{ display: 'none' }} />

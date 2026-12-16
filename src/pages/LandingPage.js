@@ -345,7 +345,7 @@ export default function LandingPage() {
 
       {/* ── HERO SECTION ── */}
       <section ref={heroRef} style={{ padding: '60px 32px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', minHeight: 'calc(100vh - 64px)', position: 'relative', zIndex: 1 }}>
-        <div style={{ maxWidth: 1400, width: '100%', display: 'flex', alignItems: 'flex-start', gap: 60, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+        <div style={{ maxWidth: 1400, width: '100%', display: 'flex', alignItems: 'flex-start', gap: 60, flexWrap: 'wrap', justifyContent: 'space-between' }} className="landing-hero-inner">
 
           {/* Left: hero text */}
           <motion.div
@@ -353,6 +353,7 @@ export default function LandingPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             style={{ flex: 1, minWidth: 320, maxWidth: 550 }}
+            className="landing-hero-text"
           >
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -456,6 +457,7 @@ export default function LandingPage() {
               transformOrigin: 'center center',
               perspective: 1000,
             }}
+            className="landing-hero-login"
           >
             <div style={{
               background: `url(${LoginBgImage})`,

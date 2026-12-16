@@ -133,7 +133,7 @@ export default function WriteTextPage() {
               border: 'none',
               outline: 'none',
               resize: 'none',
-              padding: '28px 32px',
+              padding: 'clamp(16px, 4vw, 28px) clamp(14px, 4vw, 32px)',
               fontFamily: 'Cormorant Garamond, serif',
               fontSize: 20,
               lineHeight: 1.9,
@@ -167,7 +167,7 @@ export default function WriteTextPage() {
         </div>
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           <motion.button
             className="btn btn-ghost btn-md"
             onClick={handleSave}

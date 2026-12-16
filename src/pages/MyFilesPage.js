@@ -129,14 +129,14 @@ export default function MyFilesPage() {
       </div>
 
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: 16, minHeight: 400 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: 16, minHeight: 400 }} className="myfiles-grid">
           <div style={{ background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--gray-100)' }}>
             <SkeletonList />
           </div>
           <div className="skeleton" style={{ borderRadius: 'var(--radius)', minHeight: 400 }} />
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: 16, minHeight: 460 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: 16, minHeight: 460 }} className="myfiles-grid">
           {/* File list */}
           <div style={{ background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--gray-100)', overflow: 'hidden', boxShadow: 'var(--shadow-xs)' }}>
             <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--gray-100)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

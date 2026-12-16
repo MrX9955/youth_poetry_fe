@@ -33,8 +33,17 @@ export default function Header({ onMenuClick }) {
   return (
     <header className={`yp-header${scrolled ? ' scrolled' : ''}`}>
 
-      {/* ── LEFT: logo ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      {/* ── LEFT: hamburger + logo ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {user && (
+          <button
+            className="header-hamburger"
+            onClick={onMenuClick}
+            aria-label="Toggle menu"
+          >
+            <i className="fa-solid fa-bars" />
+          </button>
+        )}
         <Link to={user ? '/home' : '/'} style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           <motion.img
             src={Logo}

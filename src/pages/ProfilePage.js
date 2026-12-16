@@ -78,6 +78,7 @@ export default function ProfilePage() {
             position: 'relative',
             overflow: 'hidden',
           }}
+          className="profile-banner"
         >
           <div style={{ position: 'absolute', right: -20, top: -20, width: 160, height: 160, borderRadius: '50%', background: 'rgba(255,255,255,0.04)' }} />
           <div style={{ position: 'relative', zIndex: 1 }}>
@@ -125,7 +126,7 @@ export default function ProfilePage() {
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
           {tab === 'profile' ? (
             <div style={{ background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--gray-100)', padding: '28px', boxShadow: 'var(--shadow-xs)' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14, marginBottom: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14, marginBottom: 14 }} className="profile-three-col">
                 {[['firstName','First Name'],['middleName','Middle Name'],['lastName','Last Name']].map(([n,l]) => (
                   <div key={n} className="form-group" style={{ marginBottom: 0 }}>
                     <label className="form-label">{l}</label>
@@ -133,7 +134,7 @@ export default function ProfilePage() {
                   </div>
                 ))}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }} className="profile-two-col">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">Pen Name</label>
                   <input className="form-input" name="penName" value={form.penName} onChange={handleChange} placeholder="Your poetic identity" />

@@ -86,8 +86,16 @@ export default function ChatBox({ user: other, onClose }) {
 
   const myId = me?._id;
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   return (
-    <div style={S.box}>
+    <div style={S.box} className={isMobile ? 'chatbox-mobile-fullscreen' : ''}>
       {/* Header */}
       <div style={S.header}>
         <div style={S.headerLeft}>

@@ -44,7 +44,7 @@ export default function UploadImagePage() {
   return (
     <PageLayout title="Upload Image" icon="fa-regular fa-image">
       <div style={{ maxWidth: 860, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }} className="upload-two-col">
           <div>
             <label className="form-label">Image Title</label>
             <input className="form-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="Title of your visual poetry" />

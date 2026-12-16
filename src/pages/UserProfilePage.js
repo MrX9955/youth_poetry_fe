@@ -174,12 +174,12 @@ export default function UserProfilePage() {
 
         {/* ── Profile Header ── */}
         <div style={S.profileCard}>
-          <div style={S.profileTop}>
+          <div style={S.profileTop} className="user-profile-top">
             <Avatar user={profile} size={90} />
             <div style={S.profileInfo}>
               <div style={S.profileName}>{getDisplayName(profile)}</div>
               {profile.penName && <div style={S.profilePen}>✍️ {profile.penName}</div>}
-              <div style={S.profileStats}>
+              <div style={S.profileStats} className="user-profile-stats">
                 <span><strong>{profile.followersCount}</strong> followers</span>
                 <span><strong>{profile.followingCount}</strong> following</span>
                 <span><strong>{posts.length + videos.length}</strong> posts</span>
@@ -256,8 +256,7 @@ export default function UserProfilePage() {
 
 const S = {
   profileCard: { background: 'var(--white)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--gray-100)', boxShadow: 'var(--shadow-sm)', padding: '24px 28px', marginBottom: 20 },
-  profileTop: { display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' },
-  profileInfo: { display: 'flex', flexDirection: 'column', gap: 4 },
+  profileTop: { display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' },  profileInfo: { display: 'flex', flexDirection: 'column', gap: 4 },
   profileName: { fontFamily: 'Cinzel, serif', fontSize: 20, fontWeight: 700, color: 'var(--deep-purple)' },
   profilePen: { fontSize: 13, color: 'var(--text-muted)' },
   profileStats: { display: 'flex', gap: 20, fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 },

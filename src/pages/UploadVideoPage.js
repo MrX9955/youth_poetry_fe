@@ -53,7 +53,7 @@ export default function UploadVideoPage() {
         </div>
 
         {/* Fields */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }} className="upload-two-col">
           <div>
             <label className="form-label">Video Title <span style={{ color: 'var(--red)' }}>*</span></label>
             <input className="form-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="Name your short video" />
