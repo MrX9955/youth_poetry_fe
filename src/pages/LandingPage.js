@@ -226,7 +226,7 @@ export default function LandingPage() {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showPw, setShowPw] = useState(false);
-  const [lampLit, setLampLit] = useState(false);
+  const [lampLit, setLampLit] = useState(() => window.innerWidth <= 768);
   const heroRef = useRef(null);
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });

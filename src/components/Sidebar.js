@@ -46,15 +46,11 @@ export default function Sidebar({ isOpen, onClose }) {
 
   return (
     <>
-      {/* Mobile overlay */}
+      {/* Mobile overlay — only rendered when sidebar is open */}
       {isOpen && (
         <div
           onClick={onClose}
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
-            zIndex: 49, display: 'none',
-          }}
-          id="sidebar-overlay"
+          className="sidebar-overlay"
         />
       )}
 
@@ -229,11 +225,6 @@ export default function Sidebar({ isOpen, onClose }) {
         )}
       </aside>
 
-      <style>{`
-        @media (max-width: 768px) {
-          #sidebar-overlay { display: block !important; }
-        }
-      `}</style>
     </>
   );
 }

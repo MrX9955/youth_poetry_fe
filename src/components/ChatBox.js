@@ -108,7 +108,7 @@ export default function ChatBox({ user: other, onClose }) {
             {other.penName && <div style={S.hdrPen}>✍️ {other.penName}</div>}
           </div>
         </div>
-        <button style={S.closeBtn} onClick={onClose} title="Close">
+        <button style={{ ...S.closeBtn, ...(isMobile ? { width: 44, height: 44, borderRadius: 10 } : {}) }} onClick={onClose} title="Close">
           <i className="fa-solid fa-xmark" />
         </button>
       </div>

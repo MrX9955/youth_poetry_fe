@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Chatbot from '../components/Chatbot';
+import Sidebar from '../components/Sidebar';
 import { getAllVideos, toggleVideoLike } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -21,6 +22,7 @@ export default function ShortsPage() {
   const [idx, setIdx]         = useState(0);
   const [loading, setLoading] = useState(true);
   const [liked, setLiked]     = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const videoRef = useRef(null);
   const touchStartX = useRef(null);
 
@@ -68,7 +70,8 @@ export default function ShortsPage() {
 
   return (
     <div className="page-wrapper">
-      <Header />
+      <Header onMenuClick={() => setSidebarOpen(o => !o)} />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div style={{ flex: 1, background: 'linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-surface) 100%)', minHeight: 'calc(100vh - 68px - 68px)' }}>
         {/* Header bar */}
         <div style={{ padding: '20px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

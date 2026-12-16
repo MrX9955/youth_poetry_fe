@@ -1917,6 +1917,14 @@ ul, ol { list-style: none; }
     transform: translateX(0);
   }
 
+  /* Sidebar mobile overlay */
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 49;
+  }
+
   /* ── HomePage 3-col → 1-col ── */
   .hp-wrap {
     flex-direction: column !important;
@@ -1961,6 +1969,10 @@ ul, ol { list-style: none; }
     grid-template-columns: 1fr !important;
   }
   .myfiles-list { max-height: 240px; overflow-y: auto; }
+  /* Reset the inline min-height on the preview pane */
+  .myfiles-grid > div:last-child {
+    min-height: 200px !important;
+  }
 
   /* ── Upload pages 2-col → 1-col ── */
   .upload-two-col {
@@ -2037,8 +2049,7 @@ ul, ol { list-style: none; }
     width: 100%;
   }
 
-  /* LandingPage navbar */
-  .landing-nav-btns span { display: none; }
+  /* LandingPage navbar — no dead rules */
 
   /* ── SignupPage ── */
   .signup-name-grid {
@@ -2079,6 +2090,12 @@ ul, ol { list-style: none; }
     max-height: 420px;
   }
   .chatbot-fab { bottom: 20px; right: 20px; width: 48px; height: 48px; font-size: 18px; }
+
+  /* ── ChatBox close button — meet 44px touch target on mobile ── */
+  .chatbox-mobile-fullscreen .chatbox-close-btn {
+    width: 44px !important;
+    height: 44px !important;
+  }
 
   /* Touch targets min 44px */
   .btn { min-height: 44px; }
