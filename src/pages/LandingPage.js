@@ -548,6 +548,7 @@ export default function LandingPage() {
                   shape="pill"
                   size="large"
                   text="signin_with"
+                  cancel_on_tap_outside={false}
                 />
               </div>
 

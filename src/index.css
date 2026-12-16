@@ -798,6 +798,13 @@ ul, ol { list-style: none; }
   transform: scale(1.06);
 }
 
+/* ===== WRITE TWO-COL LAYOUT ===== */
+.write-two-col {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 540px);
+  gap: 20px;
+}
+
 /* ===== TABS ===== */
 .tab-bar {
   display: flex;
@@ -1876,6 +1883,7 @@ ul, ol { list-style: none; }
 /* ===== RESPONSIVE BREAKPOINTS ===== */
 @media (max-width: 1024px) {
   .main-content { padding: 28px 28px; }
+  .write-two-col { grid-template-columns: 1fr !important; }
 }
 
 @media (max-width: 768px) {
@@ -2113,6 +2121,7 @@ ul, ol { list-style: none; }
   .signup-name-grid,
   .signup-two-col,
   .upload-two-col,
+  .write-two-col,
   .profile-three-col,
   .profile-two-col {
     grid-template-columns: 1fr !important;

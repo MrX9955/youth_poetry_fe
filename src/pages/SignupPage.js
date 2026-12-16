@@ -191,6 +191,7 @@ export default function SignupPage() {
                   size="large"
                   text="signup_with"
                   width="300"
+                  cancel_on_tap_outside={false}
                 />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
