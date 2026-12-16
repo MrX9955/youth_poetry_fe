@@ -26,7 +26,9 @@ API.interceptors.response.use(
 );
 
 // Auth
-export const registerUser = (data) => API.post('/auth/register', data);
+export const registerUser  = (data)         => API.post('/auth/register', data);
+export const sendOtp       = (email)        => API.post('/auth/send-otp', { email });
+export const verifyOtp     = (email, otp)   => API.post('/auth/verify-otp', { email, otp });
 export const loginUser = (data) => API.post('/auth/login', data);
 export const googleAuth       = (credential) => API.post('/auth/google', { credential });
 export const googleSignup     = (credential) => API.post('/auth/google-signup', { credential });

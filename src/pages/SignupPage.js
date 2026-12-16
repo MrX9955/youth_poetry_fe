@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
 import toast from 'react-hot-toast';
-import { registerUser, googleSignup } from '../utils/api';
+import { registerUser, googleSignup, sendOtp, verifyOtp } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
 
@@ -11,7 +11,12 @@ export default function SignupPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [step, setStep]       = useState(1);
+  const [step, setStep]       = useState(0); // 0=email verify, 1=personal, 2=password
+  const [otpEmail, setOtpEmail]     = useState('');
+  const [otpValue, setOtpValue]     = useState('');
+  const [otpSent,  setOtpSent]      = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const otpInputs = useRef([]);
   const [form, setForm] = useState({
     firstName:'', middleName:'', lastName:'',
     gender:'', mobile:'', email:'', penName:'',
@@ -31,12 +36,56 @@ export default function SignupPage() {
     } finally { setLoading(false); }
   };
 
+  const handleSendOtp = async () => {
+    if (!otpEmail || !/\S+@\S+\.\S+/.test(otpEmail)) return toast.error('Enter a valid email');
+    setLoading(true);
+    try {
+      await sendOtp(otpEmail);
+      setOtpSent(true);
+      setForm(f => ({ ...f, email: otpEmail }));
+      toast.success('OTP sent! Check your inbox 📧');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to send OTP');
+    } finally { setLoading(false); }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (otpValue.length !== 6) return toast.error('Enter the 6-digit OTP');
+    setLoading(true);
+    try {
+      await verifyOtp(otpEmail, otpValue);
+      setOtpVerified(true);
+      setStep(1);
+      toast.success('Email verified! ✅');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Invalid OTP');
+    } finally { setLoading(false); }
+  };
+
+  // Handle OTP digit input boxes
+  const handleOtpInput = (e, idx) => {
+    const val = e.target.value.replace(/\D/g, '');
+    if (!val) return;
+    const digits = otpValue.split('');
+    digits[idx] = val.slice(-1);
+    const newOtp = digits.join('');
+    setOtpValue(newOtp);
+    if (idx < 5 && val) otpInputs.current[idx + 1]?.focus();
+  };
+
+  const handleOtpKey = (e, idx) => {
+    if (e.key === 'Backspace') {
+      const digits = otpValue.split('');
+      digits[idx] = '';
+      setOtpValue(digits.join(''));
+      if (idx > 0) otpInputs.current[idx - 1]?.focus();
+    }
+  };
+
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const validateStep1 = () => {
     if (!form.firstName || !form.lastName) return toast.error('First and last name are required') || false;
-    if (!form.email) return toast.error('Email is required') || false;
-    if (!/\S+@\S+\.\S+/.test(form.email)) return toast.error('Invalid email address') || false;
     return true;
   };
 
@@ -100,23 +149,23 @@ export default function SignupPage() {
             </p>
           </div>
 
-          {/* Step indicator — 2 steps only */}
+          {/* Step indicator — 3 steps: email verify + personal + password */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 28 }}>
-            {[1, 2].map((s, i) => (
+            {[0, 1, 2].map((s, i) => (
               <React.Fragment key={s}>
                 <div style={{
                   width: 32, height: 32, borderRadius: '50%',
-                  background: step >= s ? 'linear-gradient(135deg, #5b21b6, #7c3aed)' : 'rgba(255,255,255,0.08)',
+                  background: step > s ? 'linear-gradient(135deg, #059669, #10b981)' : step === s ? 'linear-gradient(135deg, #5b21b6, #7c3aed)' : 'rgba(255,255,255,0.08)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 13, fontWeight: 700,
                   color: step >= s ? '#fff' : 'rgba(255,255,255,0.3)',
                   border: step === s ? '2px solid #c9a84c' : '2px solid transparent',
                   transition: 'all 0.3s', flexShrink: 0,
                 }}>
-                  {step > s ? <i className="fa-solid fa-check"></i> : s}
+                  {step > s ? <i className="fa-solid fa-check"></i> : s === 0 ? <i className="fa-solid fa-envelope" style={{ fontSize: 11 }}></i> : s}
                 </div>
-                {i < 1 && (
-                  <div style={{ width: 48, height: 2, background: step > s ? 'var(--purple)' : 'rgba(255,255,255,0.08)', transition: 'background 0.3s' }} />
+                {i < 2 && (
+                  <div style={{ width: 48, height: 2, background: step > s ? '#10b981' : 'rgba(255,255,255,0.08)', transition: 'background 0.3s' }} />
                 )}
               </React.Fragment>
             ))}
@@ -153,6 +202,71 @@ export default function SignupPage() {
 
             <form onSubmit={handleSubmit}>
               <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
+
+                {/* ── Step 0: Email OTP Verification ── */}
+                {step === 0 && (
+                  <>
+                    <h3 style={{ color: '#fff', fontFamily: 'Cinzel, serif', fontSize: 16, marginBottom: 8 }}>Verify Your Email</h3>
+                    <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, marginBottom: 20 }}>
+                      We'll send a 6-digit OTP to confirm your email is real.
+                    </p>
+
+                    {/* Email input + Send OTP */}
+                    <div style={{ marginBottom: 16 }}>
+                      <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: 5 }}>Email Address *</label>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <input
+                          type="email" value={otpEmail}
+                          onChange={e => { setOtpEmail(e.target.value); setOtpSent(false); setOtpValue(''); }}
+                          placeholder="your@email.com"
+                          disabled={otpVerified}
+                          style={{ flex: 1, background: 'rgba(255,255,255,0.08)', border: '1.5px solid rgba(255,255,255,0.14)', borderRadius: 8, padding: '10px 12px', color: '#fff', fontSize: 13, outline: 'none' }}
+                        />
+                        <button type="button" onClick={handleSendOtp} disabled={loading || otpVerified}
+                          style={{ background: 'linear-gradient(135deg, #5b21b6, #7c3aed)', border: 'none', borderRadius: 8, padding: '10px 16px', color: '#fff', fontWeight: 600, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap', opacity: (loading || otpVerified) ? 0.6 : 1 }}>
+                          {loading ? '...' : otpSent ? 'Resend' : 'Send OTP'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* OTP digit boxes */}
+                    {otpSent && !otpVerified && (
+                      <div style={{ marginBottom: 20 }}>
+                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: 10 }}>Enter 6-digit OTP</label>
+                        <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 16 }}>
+                          {Array.from({ length: 6 }).map((_, idx) => (
+                            <input
+                              key={idx}
+                              ref={el => otpInputs.current[idx] = el}
+                              type="text" inputMode="numeric" maxLength={1}
+                              value={otpValue[idx] || ''}
+                              onChange={e => handleOtpInput(e, idx)}
+                              onKeyDown={e => handleOtpKey(e, idx)}
+                              style={{
+                                width: 44, height: 52, textAlign: 'center',
+                                background: 'rgba(255,255,255,0.08)',
+                                border: `2px solid ${otpValue[idx] ? '#7c3aed' : 'rgba(255,255,255,0.14)'}`,
+                                borderRadius: 10, color: '#fff', fontSize: 22,
+                                fontWeight: 700, outline: 'none',
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <button type="button" onClick={handleVerifyOtp} disabled={loading || otpValue.length < 6}
+                          style={{ width: '100%', background: 'linear-gradient(135deg, #059669, #10b981)', border: 'none', borderRadius: 10, padding: '12px', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: (loading || otpValue.length < 6) ? 0.6 : 1 }}>
+                          {loading ? <><i className="fa-solid fa-spinner fa-spin" style={{ marginRight: 7 }}></i>Verifying...</> : <><i className="fa-solid fa-shield-check" style={{ marginRight: 7 }}></i>Verify OTP</>}
+                        </button>
+                      </div>
+                    )}
+
+                    {otpVerified && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(5,150,105,0.12)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 10, padding: '12px 16px', color: '#10b981', fontSize: 14, fontWeight: 600 }}>
+                        <i className="fa-solid fa-circle-check"></i>
+                        Email verified! Click Next to continue.
+                      </div>
+                    )}
+                  </>
+                )}
 
                 {/* ── Step 1: Personal Info ── */}
                 {step === 1 && (
@@ -227,20 +341,30 @@ export default function SignupPage() {
 
               {/* Navigation buttons */}
               <div style={{ display: 'flex', gap: 12, marginTop: 28, justifyContent: 'space-between', alignItems: 'center' }}>
-                {step > 1 ? (
+                {step > 0 ? (
                   <button type="button" onClick={() => setStep(s => s - 1)}
                     style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '11px 20px', color: 'rgba(255,255,255,0.7)', fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
                     <i className="fa-solid fa-arrow-left"></i> Back
                   </button>
                 ) : <div />}
 
-                {step < 2 ? (
+                {step === 0 && (
                   <button type="button"
-                    onClick={() => { if (step === 1 && !validateStep1()) return; setStep(s => s + 1); }}
+                    onClick={() => { if (!otpVerified) return toast.error('Please verify your email first'); setStep(1); }}
+                    style={{ background: 'linear-gradient(135deg, #5b21b6, #7c3aed)', border: 'none', borderRadius: 10, padding: '11px 28px', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7, boxShadow: '0 4px 16px rgba(91,33,182,0.4)', opacity: otpVerified ? 1 : 0.5 }}>
+                    Next <i className="fa-solid fa-arrow-right"></i>
+                  </button>
+                )}
+
+                {step === 1 && (
+                  <button type="button"
+                    onClick={() => { if (!validateStep1()) return; setStep(2); }}
                     style={{ background: 'linear-gradient(135deg, #5b21b6, #7c3aed)', border: 'none', borderRadius: 10, padding: '11px 28px', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7, boxShadow: '0 4px 16px rgba(91,33,182,0.4)' }}>
                     Next <i className="fa-solid fa-arrow-right"></i>
                   </button>
-                ) : (
+                )}
+
+                {step === 2 && (
                   <button type="submit" disabled={loading}
                     style={{ background: 'linear-gradient(135deg, #c9a84c, #e8c96d)', border: 'none', borderRadius: 10, padding: '11px 28px', color: '#1a0550', fontWeight: 700, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7, boxShadow: '0 4px 16px rgba(201,168,76,0.35)', opacity: loading ? 0.7 : 1 }}>
                     {loading ? <><i className="fa-solid fa-spinner fa-spin"></i> Creating...</> : <><i className="fa-solid fa-feather-pointed"></i> Create Account</>}
