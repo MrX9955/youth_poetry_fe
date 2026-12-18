@@ -264,13 +264,14 @@ export default function LandingPage() {
     heroRef.current?.scrollIntoView({ behavior: 'smooth' });
     // Auto-light the lamp when scrolling to login
     if (!lampLit) {
+      setPortrait(randomPortrait(portrait));
       setLampLit(true);
     }
   };
 
   // Handle lamp chain click
   const handleLampChainClick = () => {
-    if (lampLit) setPortrait(randomPortrait(portrait));
+    if (!lampLit) setPortrait(randomPortrait(portrait));
     setLampLit(!lampLit);
   };
 
@@ -440,26 +441,19 @@ export default function LandingPage() {
           {/* The mounted form sizes both states and preserves typed credentials. */}
           <div className="landing-hero-login"
             style={{ position: 'relative', flex: '0 0 auto', minWidth: 320, maxWidth: 380 }}>
-          {!lampLit && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.35 }}
-              style={{
-                position: 'absolute', inset: 0, borderRadius: 24, overflow: 'hidden',
-                background: '#170d30', border: '1px solid rgba(255,255,255,0.2)',
-                boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
-              }}
-            >
-              <div aria-hidden="true" style={{
-                position: 'absolute', inset: -24, opacity: 0.55, filter: 'blur(22px)',
-                background: `url("${portrait.src}") center / cover`,
-              }} />
-              <img src={portrait.src} alt={portrait.name} style={{
-                position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain',
-              }} />
-            </motion.div>
-          )}
+          {/* Load the next portrait behind the form so switching off is immediate. */}
+          <img
+            src={portrait.src}
+            alt={portrait.name}
+            loading="eager"
+            fetchpriority={lampLit ? 'low' : 'high'}
+            style={{
+              position: 'absolute', inset: 0, width: '100%', height: '100%',
+              visibility: lampLit ? 'hidden' : 'visible',
+              objectFit: 'cover', objectPosition: portrait.position || 'center',
+              borderRadius: 24, boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
+            }}
+          />
           <motion.div
             initial={{ opacity: 0, x: 40, scale: 0.94, rotateY: -360 }}
             animate={{ 

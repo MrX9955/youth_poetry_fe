@@ -1,33 +1,33 @@
-import AhmadFaraz from '../assets/Ahmad Faraz.png';
-import AllamaIqbal from '../assets/Allma Iqbal.png';
-import AmritaPritam from '../assets/Amrita Pritam.png';
-import BashirBadr from '../assets/Bashir Badr.png';
-import EdgarAllanPoe from '../assets/Edgar Allan Poe.png';
-import EmilyDickinson from '../assets/Emily Dickinson.png';
-import FaizAhmedFaiz from '../assets/Faiz Ahmed Faiz.png';
-import Gulzar from '../assets/gulzar.png';
-import HarivanshRaiBachchan from '../assets/Harivansh Rai Bachan.png';
-import JaunElia from '../assets/Jaun Elia.png';
-import JohnKeats from '../assets/John Keats.png';
-import KabirDas from '../assets/Kabir Das.png';
-import KaifiAzmi from '../assets/Kaifi Azmi.png';
-import Kalidasa from '../assets/Kalidasa.png';
-import KamalaDas from '../assets/Kamala Das.png';
-import MahadeviVarma from '../assets/Mahadevi Varma.png';
-import MayaAngelou from '../assets/Maya Angelou.png';
-import MirTaqiMir from '../assets/Mir Taqi Mir.png';
-import MirzaGhalib from '../assets/Mirza Ghalib.png';
-import PabloNeruda from '../assets/pablo neruda.png';
-import RabindranathTagore from '../assets/Rabindranath Tagore.png';
-import RahatIndori from '../assets/Rahat Indori.png';
-import RamdhariSinghDinkar from '../assets/Ramdhari Singh Dinkar.png';
-import RobertFrost from '../assets/Robert Frost.png';
-import Rumi from '../assets/Rumi.png';
-import SarojiniNaidu from '../assets/Sarojni Naidu.png';
-import SylviaPlath from '../assets/Slyvia Path.png';
-import SuryakantTripathi from '../assets/Suryakant Tripathi.png';
-import WilliamShakespeare from '../assets/William Shakespeare.png';
-import WilliamWordsworth from '../assets/William Wordsworth.png';
+import AhmadFaraz from '../assets/portraits/Ahmad Faraz.webp';
+import AllamaIqbal from '../assets/portraits/Allma Iqbal.webp';
+import AmritaPritam from '../assets/portraits/Amrita Pritam.webp';
+import BashirBadr from '../assets/portraits/Bashir Badr.webp';
+import EdgarAllanPoe from '../assets/portraits/Edgar Allan Poe.webp';
+import EmilyDickinson from '../assets/portraits/Emily Dickinson.webp';
+import FaizAhmedFaiz from '../assets/portraits/Faiz Ahmed Faiz.webp';
+import Gulzar from '../assets/portraits/gulzar.webp';
+import HarivanshRaiBachchan from '../assets/portraits/Harivansh Rai Bachan.webp';
+import JaunElia from '../assets/portraits/Jaun Elia.webp';
+import JohnKeats from '../assets/portraits/John Keats.webp';
+import KabirDas from '../assets/portraits/Kabir Das.webp';
+import KaifiAzmi from '../assets/portraits/Kaifi Azmi.webp';
+import Kalidasa from '../assets/portraits/Kalidasa.webp';
+import KamalaDas from '../assets/portraits/Kamala Das.webp';
+import MahadeviVarma from '../assets/portraits/Mahadevi Varma.webp';
+import MayaAngelou from '../assets/portraits/Maya Angelou.webp';
+import MirTaqiMir from '../assets/portraits/Mir Taqi Mir.webp';
+import MirzaGhalib from '../assets/portraits/Mirza Ghalib.webp';
+import PabloNeruda from '../assets/portraits/pablo neruda.webp';
+import RabindranathTagore from '../assets/portraits/Rabindranath Tagore.webp';
+import RahatIndori from '../assets/portraits/Rahat Indori.webp';
+import RamdhariSinghDinkar from '../assets/portraits/Ramdhari Singh Dinkar.webp';
+import RobertFrost from '../assets/portraits/Robert Frost.webp';
+import Rumi from '../assets/portraits/Rumi.webp';
+import SarojiniNaidu from '../assets/portraits/Sarojni Naidu.webp';
+import SylviaPlath from '../assets/portraits/Slyvia Path.webp';
+import SuryakantTripathi from '../assets/portraits/Suryakant Tripathi.webp';
+import WilliamShakespeare from '../assets/portraits/William Shakespeare.webp';
+import WilliamWordsworth from '../assets/portraits/William Wordsworth.webp';
 
 const portraits = [
   { src: AhmadFaraz, name: 'Ahmad Faraz' },
@@ -35,7 +35,7 @@ const portraits = [
   { src: AmritaPritam, name: 'Amrita Pritam' },
   { src: BashirBadr, name: 'Bashir Badr' },
   { src: EdgarAllanPoe, name: 'Edgar Allan Poe' },
-  { src: EmilyDickinson, name: 'Emily Dickinson' },
+  { src: EmilyDickinson, position: '20% center', name: 'Emily Dickinson' },
   { src: FaizAhmedFaiz, name: 'Faiz Ahmed Faiz' },
   { src: Gulzar, name: 'Gulzar' },
   { src: HarivanshRaiBachchan, name: 'Harivansh Rai Bachchan' },
