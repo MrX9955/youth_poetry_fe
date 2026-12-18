@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
 
-export default function Header({ onMenuClick }) {
+export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -33,17 +33,6 @@ export default function Header({ onMenuClick }) {
   return (
     <header className={`yp-header${scrolled ? ' scrolled' : ''}`}>
 
-      {/* ── LEFT: hamburger + logo ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {user && (
-          <button
-            className="header-hamburger"
-            onClick={onMenuClick}
-            aria-label="Toggle menu"
-          >
-            <i className="fa-solid fa-bars" />
-          </button>
-        )}
         <Link to={user ? '/home' : '/'} style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           <motion.img
             src={Logo}
@@ -61,79 +50,31 @@ export default function Header({ onMenuClick }) {
             }}
           />
         </Link>
-      </div>
-
-      {/* ── CENTER nav removed — buttons moved to right ── */}
-
-      {/* ── RIGHT: actions ── */}
+      {user && (
+        <nav className="yp-actions" aria-label="Poetry tools">
+          {[
+              { path: '/write-text',   icon: 'fa-solid fa-pen-nib',       label: 'Write' },
+              { path: '/upload-pdf',   icon: 'fa-regular fa-file-pdf',    label: 'PDF' },
+              { path: '/upload-image', icon: 'fa-regular fa-image',       label: 'Image' },
+              { path: '/upload-video', icon: 'fa-solid fa-film',          label: 'Video' },
+              { path: '/my-files',     icon: 'fa-regular fa-folder-open', label: 'Files' },
+              { path: '/shorts',       icon: 'fa-solid fa-play',          label: 'Shorts' },
+          ].map(item => (
+            <NavLink key={item.path} to={item.path}>
+              <i aria-hidden="true" className={item.icon} />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
       <div className="yp-header-right">
         {user ? (
           <>
-            {/* Nav icon buttons with hover tooltip */}
-            {[
-              { path: '/write-text',   icon: 'fa-solid fa-pen-nib',       label: 'Write',  color: '#7c3aed' },
-              { path: '/upload-pdf',   icon: 'fa-regular fa-file-pdf',    label: 'PDF',    color: '#dc2626' },
-              { path: '/upload-image', icon: 'fa-regular fa-image',       label: 'Image',  color: '#0369a1' },
-              { path: '/upload-video', icon: 'fa-solid fa-film',          label: 'Short',  color: '#059669' },
-              { path: '/my-files',     icon: 'fa-regular fa-folder-open', label: 'Files',  color: '#d97706' },
-              { path: '/shorts',       icon: 'fa-solid fa-play',          label: 'Shorts', color: '#db2777' },
-            ].map((item) => {
-              const isActive = window.location.pathname === item.path;
-              return (
-                <div key={item.path} style={{ position: 'relative' }} className="header-nav-wrap">
-                  <motion.button
-                    onClick={() => navigate(item.path)}
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.93 }}
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 9,
-                      border: isActive ? `1.5px solid ${item.color}55` : '1.5px solid transparent',
-                      background: isActive ? `${item.color}15` : 'transparent',
-                      color: isActive ? item.color : 'var(--text-secondary)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 14,
-                      transition: 'all 0.18s',
-                      padding: 0,
-                    }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.color = item.color;
-                      e.currentTarget.style.background = `${item.color}15`;
-                      e.currentTarget.style.borderColor = `${item.color}44`;
-                    }}
-                    onMouseLeave={e => {
-                      if (!isActive) {
-                        e.currentTarget.style.color = 'var(--text-secondary)';
-                        e.currentTarget.style.background = 'transparent';
-                        e.currentTarget.style.borderColor = 'transparent';
-                      } else {
-                        e.currentTarget.style.color = item.color;
-                        e.currentTarget.style.background = `${item.color}15`;
-                        e.currentTarget.style.borderColor = `${item.color}55`;
-                      }
-                    }}
-                  >
-                    <i className={item.icon}></i>
-                  </motion.button>
-
-                  {/* Hover tooltip */}
-                  <div className="header-nav-tooltip">{item.label}</div>
-                </div>
-              );
-            })}
-
-            <div style={{ width: 1, height: 20, background: 'var(--gray-200)', margin: '0 4px' }} />
-
-            {/* Avatar dropdown */}
             <div className="dropdown-wrapper" ref={dropdownRef}>
               <motion.button
                 className="yp-avatar-btn"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                title="Profile"
+                aria-label="Profile menu" aria-expanded={dropdownOpen} title="Profile"
                 whileHover={{ scale: 1.06 }}
                 whileTap={{ scale: 0.94 }}
               >
@@ -155,12 +96,6 @@ export default function Header({ onMenuClick }) {
                     </div>
                     <button className="dropdown-item" onClick={() => { navigate('/profile'); setDropdownOpen(false); }}>
                       <i className="fa-regular fa-user"></i> Manage Profile
-                    </button>
-                    <button className="dropdown-item" onClick={() => { navigate('/my-files'); setDropdownOpen(false); }}>
-                      <i className="fa-regular fa-folder-open"></i> My Files
-                    </button>
-                    <button className="dropdown-item" onClick={() => { navigate('/write-text'); setDropdownOpen(false); }}>
-                      <i className="fa-solid fa-pen-nib"></i> Write Poetry
                     </button>
                     <hr className="dropdown-divider" />
                     <button className="dropdown-item danger" onClick={handleLogout}>
