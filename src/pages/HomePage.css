@@ -1,0 +1,83 @@
+.poetry-home {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 20px;
+  padding-bottom: 76px;
+  color: #251443;
+}
+.poetry-home h1 { font-size: 28px; }
+.poetry-home h2 { font-size: 17px; margin-bottom: 14px; }
+.poetry-home h3 { font-size: 16px; margin: 14px 0 4px; }
+.poetry-home p { color: #645c74; font-size: 14px; line-height: 1.6; }
+.poetry-home a { color: inherit; text-decoration: none; }
+.poetry-home button, .latest-short a { color: #5923bb; font-size: 14px; font-weight: 600; min-height: 42px; }
+.poetry-home button:disabled { opacity: .6; cursor: wait; }
+.poetry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.poetry-panel {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 22px);
+  background: white;
+  border: 1px solid #eae5f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px #32145708;
+  overflow-wrap: anywhere;
+}
+.poet-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.poet-strip a { flex: 0 0 74px; min-width: 0; display: grid; justify-items: center; gap: 8px; font-size: 12px; }
+.poet-avatar {
+  display: grid;
+  place-items: center;
+  background: #efe8ff;
+  color: #5420ad;
+  font-size: 14px;
+  font-weight: 700;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.poet-strip .poet-avatar { width: 54px; height: 54px; }
+.poet-list { max-height: min(56vh, 440px); overflow-y: auto; padding-right: 4px; }
+.poet-row, .poet-row a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+.poet-row { padding: 10px 2px; }
+.poet-row + .poet-row { border-top: 1px solid #f2eff6; }
+.poet-name { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.poet-row i { margin-left: auto; }
+.poet-row button { flex: none; padding: 0 12px; border-radius: 12px; background: #f3edff; }
+.poet-row button:hover { color: white; background: #5923bb; }
+.poet-row a:hover, .poet-strip a:hover, .conversations button:hover { color: #7131de; }
+.latest-short video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9/16;
+  max-height: min(54vh, 440px);
+  object-fit: contain;
+  background: #170e26;
+  border-radius: 12px;
+}
+@media (max-width: 999px) {
+  .latest-short { order: 1; }
+  .poetry-grid { gap: 14px; }
+}
+@media (max-width: 600px) {
+  .poetry-home { gap: 14px; }
+  .poetry-home h1 { font-size: 23px; }
+  .poet-row, .poet-row a { gap: 8px; }
+}
