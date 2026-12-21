@@ -12,7 +12,7 @@ const profileLinks = [
 ];
 
 export default function Header() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -130,6 +130,14 @@ export default function Header() {
                         </Link>
                       ))}
                     </nav>
+                    <hr className="dropdown-divider" />
+                    <button type="button" className="dropdown-item danger" onClick={() => {
+                      setDropdownOpen(false);
+                      logout();
+                      navigate('/', { replace: true });
+                    }}>
+                      <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />Sign Out
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
