@@ -2,6 +2,8 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { getUsers, getFollowing, toggleFollow, getAllVideos } from '../utils/api';
+import Reading from './Reading';
+import { DashboardEvents } from './Events';
 import PageLayout from '../components/PageLayout';
 import ChatBox from '../components/ChatBox';
 import './HomePage.css';
@@ -85,7 +87,11 @@ export default function HomePage() {
     <>
       <PageLayout>
         <div className="poetry-home">
-          <h1>Home</h1>
+          <div className="event-row home-title"><h1>Poetry room</h1>
+            <div className="event-row"><Link className="ink-btn" to="/write-text">Write a piece</Link>
+            <Link className="outline-btn" to="/events?create=1">Create event</Link></div>
+          </div>
+          <DashboardEvents />
           {status === 'error' && <div role="alert" className="poetry-panel">
             Couldn’t load poets. <button onClick={loadUsers}>Try again</button>
           </div>}
@@ -103,7 +109,8 @@ export default function HomePage() {
             </section>
           )}
           <div className="poetry-grid">
-            <LatestShort />
+            <Reading />
+            <aside className="community">
             {status === 'ready' && <>
               <section className="poetry-panel conversations">
                 <h2>Messages</h2>
@@ -135,6 +142,8 @@ export default function HomePage() {
                 </div>
               </section>
             </>}
+            <LatestShort />
+            </aside>
           </div>
         </div>
       </PageLayout>

@@ -6,6 +6,8 @@ import { motion } from 'framer-motion';
 import { loginUser, googleAuth } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import ReportFeedbackModal from '../components/ReportFeedbackModal';
+import Accounts, { afterLogin } from '../components/Accounts';
+import { EventBanner } from './Events';
 import VoiceCards from './VoiceCards';
 import WritingFeather from '../components/WritingFeather';
 import Founder from '../components/Founder';
@@ -230,7 +232,7 @@ export default function LandingPage() {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showPw, setShowPw] = useState(false);
-  const [lampLit, setLampLit] = useState(() => window.innerWidth <= 768);
+  const [lampLit, setLampLit] = useState(() => window.innerWidth <= 768 || !!sessionStorage.getItem('yp_event') || window.location.search.includes('add=1'));
   const [portrait, setPortrait] = useState(() => randomPortrait());
   const heroRef = useRef(null);
 
@@ -244,7 +246,7 @@ export default function LandingPage() {
       const { data } = await loginUser(form);
       login(data.user, data.token);
       toast.success(`Welcome back, ${data.user.penName || data.user.firstName}! 🪶`);
-      navigate('/home');
+      navigate(afterLogin());
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed');
     } finally { setLoading(false); }
@@ -256,7 +258,7 @@ export default function LandingPage() {
       const { data } = await googleAuth(credentialResponse.credential);
       login(data.user, data.token);
       toast.success(`Welcome, ${data.user.firstName}! 🪶`);
-      navigate('/home');
+      navigate(afterLogin());
     } catch (err) {
       toast.error(err.response?.data?.message || 'Google login failed');
     } finally { setLoading(false); }
@@ -298,7 +300,7 @@ export default function LandingPage() {
       <Particles />
 
       {/* ── NAVBAR ── */}
-      <motion.nav
+      <motion.nav className="public-nav"
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6 }}
@@ -342,9 +344,11 @@ export default function LandingPage() {
           >Sign Up</button>
         </div>
       </motion.nav>
+      <EventBanner />
+      <Accounts adding />
 
       {/* ── HERO SECTION ── */}
-      <section ref={heroRef} style={{ padding: '60px 32px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', minHeight: 'calc(100vh - 64px)', position: 'relative', zIndex: 1 }}>
+      <section className="welcome" ref={heroRef} style={{ padding: '60px 32px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', minHeight: 'calc(100vh - 64px)', position: 'relative', zIndex: 1 }}>
         <div style={{ maxWidth: 1400, width: '100%', display: 'flex', alignItems: 'flex-start', gap: 60, flexWrap: 'wrap', justifyContent: 'space-between' }} className="landing-hero-inner">
 
           {/* Left: hero text */}
@@ -380,7 +384,7 @@ export default function LandingPage() {
               transition={{ delay: 0.5 }}
               style={{ fontSize: 18, color: '#ffffff', lineHeight: 1.75, marginBottom: 36, fontFamily: 'Cormorant Garamond, serif', fontStyle: 'italic', fontWeight: 600, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}
             >
-              A sacred space for young poets to express, share, and inspire through text, images, PDFs, and short videos.
+              Publish a poem, share a thought, or find your next open mic. Meet young writers who love the words you do.
             </motion.p>
 
             <motion.div
@@ -410,7 +414,7 @@ export default function LandingPage() {
               transition={{ delay: 0.9 }}
               style={{ display: 'flex', gap: 28, marginTop: 44, paddingTop: 28, borderTop: '1px solid rgba(255,255,255,0.08)' }}
             >
-              {[['∞', 'Poems'], ['4+', 'Content Types'], ['100%', 'Free']].map(([n, l]) => (
+              {[['Write', 'Poems & ideas'], ['Read', 'New voices'], ['Meet', 'Live events']].map(([n, l]) => (
                 <div key={l}>
                   <div style={{ fontFamily: 'Cinzel, serif', fontSize: 22, fontWeight: 700, color: '#ffffff', textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>{n}</div>
                   <div style={{ fontSize: 12, color: '#ffffff', marginTop: 3, fontWeight: 600, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>{l}</div>

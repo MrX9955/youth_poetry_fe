@@ -13,6 +13,12 @@ export const AuthProvider = ({ children }) => {
     if (!storedToken) { setLoading(false); return; }
     try {
       const { data } = await getMe();
+      const oldDraft = localStorage.getItem('yp_draft');
+      const key = 'yp_draft_' + data.user._id;
+      if (oldDraft && !localStorage.getItem(key)) {
+        localStorage.setItem(key,oldDraft);
+        localStorage.removeItem('yp_draft');
+      }
       setUser(data.user);
     } catch {
       localStorage.removeItem('yp_token');
@@ -23,7 +29,17 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  useEffect(() => { loadUser(); }, [loadUser]);
+  useEffect(() => {
+    const sync = e => {
+      if (e.key === 'yp_token') {
+        sessionStorage.removeItem('yp_accounts');
+        window.location.reload();
+      }
+    };
+    window.addEventListener('storage',sync);
+    loadUser();
+    return () => window.removeEventListener('storage',sync);
+  }, [loadUser]);
 
   const login = (userData, authToken) => {
     localStorage.setItem('yp_token', authToken);
@@ -33,6 +49,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    sessionStorage.removeItem('yp_accounts');
     localStorage.removeItem('yp_token');
     localStorage.removeItem('yp_user');
     setToken(null);

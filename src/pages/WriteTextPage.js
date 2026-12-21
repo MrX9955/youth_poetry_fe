@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
 import PageLayout from '../components/PageLayout';
 import { createTextPost } from '../utils/api';
 
@@ -27,6 +28,9 @@ function paginateContent(text, linesPerPage = 15) {
 }
 
 export default function WriteTextPage() {
+  const {user} = useAuth();
+  const draftKey = 'yp_draft_'+user._id;
+  const [kind, setKind] = useState('Poem');
   const [title,        setTitle]        = useState('');
   const [content,      setContent]      = useState('');
   const [tags,         setTags]         = useState('');
@@ -38,15 +42,16 @@ export default function WriteTextPage() {
 
   // Load draft
   useEffect(() => {
-    const d = localStorage.getItem('yp_draft');
+    const d = localStorage.getItem(draftKey);
     if (d) {
       const p = JSON.parse(d);
       setTitle(p.title || '');
       setContent(p.content || '');
       setTags(p.tags || '');
+      setKind(p.kind || 'Poem');
       setCharCount((p.content || '').length);
     }
-  }, []);
+  }, [draftKey]);
 
   const handleContentChange = (e) => {
     const val = e.target.value;
@@ -59,7 +64,7 @@ export default function WriteTextPage() {
   };
 
   const handleSave = () => {
-    localStorage.setItem('yp_draft', JSON.stringify({ title, content, tags }));
+    localStorage.setItem(draftKey, JSON.stringify({ title, content, tags, kind }));
     setSaved(true);
     toast.success('Draft saved!');
     setTimeout(() => setSaved(false), 2500);
@@ -79,11 +84,11 @@ export default function WriteTextPage() {
           : title
             ? `${title} (Page ${i + 1} of ${M})`
             : `(Page ${i + 1} of ${M})`;
-        await createTextPost({ title: pageTitle, content: pages[i], tags });
+        await createTextPost({ title: pageTitle, content: pages[i], tags: [kind, tags].filter(Boolean).join(',') });
       }
       toast.success(M > 1 ? `Published ${M} pages! 🪶` : 'Published! 🪶');
       setTitle(''); setContent(''); setTags(''); setCharCount(0); setPreviewPage(1);
-      localStorage.removeItem('yp_draft');
+      localStorage.removeItem(draftKey);
     } catch (err) {
       toast.error(`Failed on page ${i + 1} of ${M}: ${err.response?.data?.message || 'Network error'}`);
     } finally {
@@ -99,18 +104,21 @@ export default function WriteTextPage() {
   const previewText = pages[clampedPage - 1] || '';
 
   return (
-    <PageLayout title="Write Poetry" icon="fa-solid fa-pen-nib">
+    <PageLayout title="Write a piece" icon="fa-solid fa-pen-nib">
       <div className="write-two-col" style={{ alignItems: 'start' }}>
 
         {/* ── Left column: editor ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
-          {/* Title */}
+          <div className="piece-types" role="group" aria-label="Type of writing">
+            {['Poem','Quote','Thought','Idea'].map(type =>
+              <button key={type} aria-pressed={type===kind} onClick={()=>setKind(type)}>{type}</button>)}
+          </div>
           <motion.input
             initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="Title of your poem (optional)"
+            placeholder="Title (optional)"
             style={{
               width: '100%',
               padding: '12px 18px',

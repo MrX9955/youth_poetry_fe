@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import Accounts from '../components/Accounts';
 import PageLayout from '../components/PageLayout';
 import { useAuth } from '../context/AuthContext';
 import { updateProfile, changePassword } from '../utils/api';
@@ -62,7 +63,8 @@ export default function ProfilePage() {
 
   return (
     <PageLayout title="Manage Profile" icon="fa-regular fa-user">
-      <div style={{ maxWidth: 680 }}>
+      <div style={{ maxWidth: 680, margin: "0 auto" }}>
+        <Accounts />
 
         {/* Avatar section */}
         <motion.div

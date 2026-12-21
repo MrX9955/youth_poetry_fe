@@ -6,6 +6,7 @@ import { useAuth } from './context/AuthContext';
 import LandingPage from './pages/LandingPage';
 import SignupPage from './pages/SignupPage';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/ForgotPasswordPage';
+import Events from './pages/Events';
 import HomePage from './pages/HomePage';
 import WriteTextPage from './pages/WriteTextPage';
 import UploadPDFPage from './pages/UploadPDFPage';
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
+        <Route path="/events" element={<Events />} />
         <Route path="/shorts" element={<ShortsPage />} />
 
         {/* Protected routes */}

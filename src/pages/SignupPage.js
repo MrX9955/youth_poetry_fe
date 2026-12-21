@@ -5,6 +5,7 @@ import { GoogleLogin } from '@react-oauth/google';
 import toast from 'react-hot-toast';
 import { registerUser, googleSignup, sendOtp, verifyOtp } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
+import { afterLogin } from '../components/Accounts';
 import Logo from '../assets/Logo.png';
 
 export default function SignupPage() {
@@ -30,7 +31,7 @@ export default function SignupPage() {
       const { data } = await googleSignup(credentialResponse.credential);
       login(data.user, data.token);
       toast.success(`Welcome to Youth Poetry, ${data.user.firstName}! 🪶`);
-      navigate('/home');
+      navigate(afterLogin());
     } catch (err) {
       toast.error(err.response?.data?.message || 'Google signup failed');
     } finally { setLoading(false); }
@@ -105,7 +106,7 @@ export default function SignupPage() {
       const { data } = await registerUser(rest);
       login(data.user, data.token);
       toast.success('Welcome to Youth Poetry! 🪶');
-      navigate('/home');
+      navigate(afterLogin());
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');
     } finally { setLoading(false); }

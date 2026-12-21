@@ -16,7 +16,7 @@ API.interceptors.request.use((config) => {
 API.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    if (err.response?.status === 401 && err.config?.headers?.Authorization && err.config.headers.Authorization === 'Bearer ' + localStorage.getItem('yp_token')) {
       localStorage.removeItem('yp_token');
       localStorage.removeItem('yp_user');
       window.location.href = '/';

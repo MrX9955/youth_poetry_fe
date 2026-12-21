@@ -49,6 +49,7 @@ export default function Header() {
               cursor: 'pointer',
             }}
           />
+          <span className="wordmark">Youth Poetry</span>
         </Link>
       {user && (
         <nav className="yp-actions" aria-label="Poetry tools">
@@ -57,6 +58,7 @@ export default function Header() {
               { path: '/upload-pdf',   icon: 'fa-regular fa-file-pdf',    label: 'PDF' },
               { path: '/upload-image', icon: 'fa-regular fa-image',       label: 'Image' },
               { path: '/upload-video', icon: 'fa-solid fa-film',          label: 'Video' },
+              { path: '/events', icon: 'fa-regular fa-calendar', label: 'Events' },
               { path: '/my-files',     icon: 'fa-regular fa-folder-open', label: 'Files' },
               { path: '/shorts',       icon: 'fa-solid fa-play',          label: 'Shorts' },
           ].map(item => (
