@@ -1,0 +1,55 @@
+.attendance-totals {
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  margin:6px 0;
+  padding:14px 0;
+  border-block:1px solid #ebe5f3;
+  text-align:center;
+}
+.attendance-totals div + div { border-left:1px solid #ebe5f3; }
+.attendance-totals dt { font-size:12px; font-weight:600; color:#685779; }
+.attendance-totals dd { margin:4px 0 0; font:700 23px/1.2 Georgia,serif; color:#421983; }
+.attendance { grid-column:1/-1; min-width:0; }
+.attendance-filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+.attendance-filters button { font-size:13px; min-height:38px; padding:8px 12px; }
+.attendance-filters button[aria-pressed=true] { background:#50208f; color:white; }
+.attendance table { width:100%; border-collapse:collapse; text-align:left; font-size:14px; }
+.attendance th,.attendance td { padding:15px 9px; border-bottom:1px solid #ebe5f3; }
+.attendance thead { background:#f7f4fb; color:#635375; font-size:13px; }
+.attendance td:last-child { width:27%; }
+.attendance small { display:block; color:#786988; font-weight:400; }
+.attendance td span {
+  display:inline-block;
+  font-size:12px;
+  font-weight:600;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#f2f0f5;
+  color:#695f74;
+}
+.attendance td span::first-letter { text-transform:uppercase; }
+.attendance .accepted,.attendance .registered { color:#146346; background:#e3f7ef; }
+.attendance .pending { color:#885300; background:#fff1cc; }
+.attendance .declined { color:#a12440; background:#ffe9ee; }
+.attendance p { padding:16px; text-align:center; }
+@media(max-width:850px) {
+  .attendance thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .attendance table,.attendance tbody,.attendance tr,.attendance tbody th { display:block; }
+  .attendance tbody th { background:#f7f4fb; border-radius:10px; padding:12px; border:none; }
+  .attendance tr + tr { margin-top:16px; }
+  .attendance td,.attendance td:last-child {
+    width:100%;
+    display:grid;
+    grid-template-columns:100px minmax(0,1fr);
+    justify-items:end;
+    align-items:center;
+    padding:10px 4px;
+    text-align:right;
+  }
+  .attendance td::before { content:attr(data-label); color:#685779; font-size:13px; justify-self:start; }
+}
+@media(max-width:520px) {
+  .attendance-totals { grid-template-columns:repeat(2,1fr); row-gap:16px; }
+  .attendance-totals div:nth-child(3) { border:none; }
+}

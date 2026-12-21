@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import API, { getUsers, getFollowing } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import PageLayout from '../components/PageLayout';
+import Attendance from './Attendance';
 import './Events.css';
 
 const when = date => new Date(date).toLocaleString(undefined, {
@@ -122,7 +123,7 @@ function CreateEvent({ done, cancel }) {
 function Gathering({event:e, mine, refresh, selected}) {
   const {user} = useAuth();
   const [register,setRegister] = useState(false);
-  const [attendees,setAttendees] = useState(null);
+  const [showPeople,setShowPeople] = useState(false);
   const [busy,setBusy] = useState(false);
   const invite = !mine?.own && mine?.invitations[0];
   const url = '/events/' + e._id;
@@ -130,7 +131,6 @@ function Gathering({event:e, mine, refresh, selected}) {
     setBusy(true);
     try {
       const {data} = await task();
-      if (data.attendees) { setAttendees(data.attendees); return; }
       setRegister(false);
       toast.success(data.registered?'Registration confirmed':'Invitation ' + data.status);
       if (data.failedEmails) toast.error('Reply saved. The organiser’s email could not be delivered.');
@@ -144,10 +144,15 @@ function Gathering({event:e, mine, refresh, selected}) {
       <time dateTime={e.start}>{when(e.start)}</time>
       <h2>{e.name}</h2><p>{e.address}</p><p>Hosted by {poet(e.host)}</p>
       {mine?.own ? <>
-        <p>{mine.count} registered · {mine.invitations.length} invited</p>
-        {mine.invitations.map((i,n)=><p key={n}>{i.name} · {i.status}</p>)}
-        <button className="ink-btn" disabled={busy} onClick={()=>attendees?setAttendees(null):act(()=>API.get(url+'/attendees'))}>{attendees?'Hide attendees':'View attendees'}</button>
-        {attendees && (!attendees.length?<p>No registrations yet.</p>:attendees.map(a=><p key={a.email}>{a.name} · {a.mobile} · {a.email}</p>))}
+        <dl className="attendance-totals">
+          {[['Registered',mine.count],['Invited',mine.invitations.length],
+            ['Accepted',mine.invitations.filter(i=>i.status==='accepted').length],
+            ['Pending',mine.invitations.filter(i=>i.status==='pending').length]
+          ].map(([title,total])=><div key={title}><dt>{title}</dt><dd>{total}</dd></div>)}
+        </dl>
+        <button className="ink-btn" aria-expanded={showPeople} onClick={()=>setShowPeople(!showPeople)}>
+          {showPeople?'Hide attendees':'View attendees'}
+        </button>
       </> : !user ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Sign in to register</Link> : <>
         {invite && (invite.status === 'pending' ? <div className="event-row">
           <button className="ink-btn" disabled={busy} onClick={()=>act(()=>API.put(url+'/respond',{status:'accepted'}))}>Accept invite</button>
@@ -168,6 +173,7 @@ function Gathering({event:e, mine, refresh, selected}) {
           </form> : <button className="ink-btn" onClick={()=>setRegister(true)}>Register</button>}
       </>}
     </div>
+    {mine?.own && showPeople && <Attendance event={mine} />}
   </article>;
 }
 
