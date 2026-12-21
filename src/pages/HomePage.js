@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { getUsers, getFollowing, toggleFollow, getAllVideos } from '../utils/api';
+import { getUsers, getFollowing, toggleFollow } from '../utils/api';
 import Reading from './Reading';
 import PageLayout from '../components/PageLayout';
 import ChatBox from '../components/ChatBox';
@@ -16,30 +16,6 @@ function Avatar({ user }) {
   return user.avatar && !failed
     ? <img className="poet-avatar" alt="" src={user.avatar} onError={() => setFailed(true)} />
     : <span className="poet-avatar" aria-hidden="true">{nameOf(user).slice(0, 2).toUpperCase()}</span>;
-}
-
-function LatestShort() {
-  const [video, setVideo] = useState();
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let active = true;
-    getAllVideos({ limit: 1 }).then(({ data }) => {
-      if (active) setVideo(data.videos?.[0] || null);
-    }).catch(() => { if (active) setFailed(true); });
-    return () => { active = false; };
-  }, []);
-  if (failed || video === null) return null;
-  return (
-    <section className="poetry-panel latest-short">
-      <h2>Latest short</h2>
-      {video ? <>
-        <video controls playsInline preload="metadata" aria-label={video.title}
-          src={video.videoUrl} onError={() => setFailed(true)} />
-        <h3>{video.title}</h3>
-        {video.author && <Link to={'/user/' + video.author._id}>{nameOf(video.author)}</Link>}
-      </> : <p>Loading video…</p>}
-    </section>
-  );
 }
 
 export default function HomePage() {
@@ -136,7 +112,6 @@ export default function HomePage() {
                 </div>
               </section>
             </>}
-            <LatestShort />
             </aside>
           </div>
         </div>
