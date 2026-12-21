@@ -2,16 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { voices } from './voices';
 import './VoiceCards.css';
 
-function chooseFour(previous = []) {
-  const pool = voices.filter(voice => !previous.includes(voice));
-  return Array.from({ length: 4 }, () =>
-    pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
-  );
+function chooseVoice(previous) {
+  const pool = voices.filter(voice => voice !== previous);
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export default function VoiceCards() {
-  const grid = useRef(null);
-  const [cards, setCards] = useState(() => chooseFour());
+  const card = useRef(null);
+  const [[name, lang, verse], setVoice] = useState(chooseVoice);
 
   useEffect(() => {
     let visible = false;
@@ -20,7 +18,7 @@ export default function VoiceCards() {
     let lastY = window.scrollY;
 
     function rotate() {
-      setCards(chooseFour);
+      setVoice(chooseVoice);
       restart();
     }
 
@@ -44,7 +42,7 @@ export default function VoiceCards() {
       visible = entry.isIntersecting;
       restart();
     });
-    observer.observe(grid.current);
+    observer.observe(card.current);
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', restart);
     return () => {
@@ -56,13 +54,9 @@ export default function VoiceCards() {
   }, []);
 
   return (
-    <div ref={grid} className="voice-grid">
-      {cards.map(([name, lang, verse]) => (
-        <figure key={name}>
-          <blockquote lang={lang}>{verse}</blockquote>
-          <figcaption>— {name}</figcaption>
-        </figure>
-      ))}
-    </div>
+    <figure ref={card} className="voice-card">
+      <blockquote lang={lang}>{verse}</blockquote>
+      <figcaption>— {name}</figcaption>
+    </figure>
   );
 }
