@@ -131,11 +131,9 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 input, textarea, select { font-family: inherit; }
 ul, ol { list-style: none; }
 
-/* ===== SCROLLBAR ===== */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--purple); border-radius: var(--radius-full); }
-::-webkit-scrollbar-thumb:hover { background: var(--purple-mid); }
+/* Hide scrollbar chrome without changing scroll behavior. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 /* ===== SELECTION ===== */
 ::selection { background: var(--purple-pale); color: var(--purple); }
@@ -812,10 +810,8 @@ ul, ol { list-style: none; }
   border-bottom: 2px solid var(--gray-200);
   margin-bottom: 28px;
   overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.tab-bar::-webkit-scrollbar { display: none; }
 
 .tab-btn {
   padding: 11px 20px;
@@ -1023,9 +1019,7 @@ ul, ol { list-style: none; }
   flex-shrink: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none;
 }
-.yp-sidebar::-webkit-scrollbar { display: none; }
 
 .sidebar-divider {
   height: 1px;

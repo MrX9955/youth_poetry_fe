@@ -209,7 +209,6 @@ const S = {
     flex: 1, overflowY: 'auto', padding: '12px 14px',
     display: 'flex', flexDirection: 'column', gap: 8,
     background: 'var(--gray-50)',
-    scrollbarWidth: 'thin',
   },
   emptyState: {
     flex: 1, display: 'flex', flexDirection: 'column',
