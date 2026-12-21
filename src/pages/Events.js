@@ -66,7 +66,7 @@ export function EventBanner() {
   if (!latest) return null;
   const live = Date.parse(latest.start) <= Date.now();
   return <div className="event-strip" aria-live="polite">
-    <Link to={eventURL(latest._id)}>
+    <Link to={live ? eventURL(latest._id) : '/events/register?event=' + latest._id}>
       <strong>{live ? 'Live now' : 'New event'}</strong>
       <span>{latest.name} · {live ? 'Ends ' + when(latest.end) : when(latest.start)}</span>
       <b>{live ? 'View event' : 'Register'} →</b>
@@ -171,8 +171,14 @@ function EventForm({ event, done, cancel }) {
   </form>;
 }
 
-function Gathering({event:e, mine, refresh, selected}) {
+// Keep guest input in memory only during the sign-in trip.
+let registrationDraft;
+
+function Gathering({event:e, mine, refresh, selected, registrationOnly}) {
   const {user} = useAuth();
+  const [draft] = useState(() => user && registrationOnly && registrationDraft?.id === e._id
+    ? registrationDraft : null);
+  useEffect(() => { registrationDraft = null; }, []);
   const [register,setRegister] = useState(false);
   const [showPeople,setShowPeople] = useState(false);
   const [editing,setEditing] = useState(null);
@@ -215,23 +221,32 @@ function Gathering({event:e, mine, refresh, selected}) {
         </button>
         </div>
       </> : Date.parse(e.start)<=Date.now() ? <strong>Live now · {mine?.registered?'Registered':'Registration closed'}</strong>
-      : !user ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Sign in to register</Link> : <>
+      : !user && !registrationOnly ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Sign in to register</Link> : <>
         {invite && (invite.status === 'pending' ? <div className="event-row">
           <button className="ink-btn" disabled={busy} onClick={()=>act(()=>API.put(url+'/respond',{status:'accepted'}))}>Accept invite</button>
           <button disabled={busy} onClick={()=>act(()=>API.put(url+'/respond',{status:'declined'}))}>Decline</button>
         </div> : <p>Invitation {invite.status}</p>)}
-        {mine?.registered ? <strong>Registration confirmed</strong> : register ?
+        {mine?.registered ? <strong>Registration confirmed</strong> : register || registrationOnly ?
           <form className="event-form" onSubmit={ev=>{
             ev.preventDefault();
+            if (!user) return;
             const data = Object.fromEntries(new FormData(ev.currentTarget));
             act(()=>API.post(url+'/register',data));
           }}>
-            <label>Your name<input name="name" required defaultValue={poet(user)} maxLength={100} /></label>
-            <label>Mobile number<input type="tel" name="mobile" required defaultValue={user.mobile || ''} /></label>
-            <label>Registered email<input readOnly value={user.email} /></label>
+            <label>Your name<input name="name" required defaultValue={draft?.name || (user ? poet(user) : '')} maxLength={100} /></label>
+            <label>Mobile number<input type="tel" name="mobile" required defaultValue={draft?.mobile || user?.mobile || ''} /></label>
+            <label>Registered email<input readOnly value={user?.email || ''} placeholder="Filled in after sign-in" /></label>
             <p>These details will be shared with the organiser.</p>
-            <div className="event-row"><button disabled={busy} className="ink-btn">Confirm registration</button>
-            <button type="button" onClick={()=>setRegister(false)}>Cancel</button></div>
+            <div className="event-row">
+              {user ? <button disabled={busy} className="ink-btn">Confirm registration</button> :
+                <Link className="ink-btn" to="/" onClick={ev=>{
+                  const fields = new FormData(ev.currentTarget.closest('form'));
+                  registrationDraft = {id:e._id,name:fields.get('name'),mobile:fields.get('mobile')};
+                  sessionStorage.setItem('yp_event',e._id);
+                }}>Sign in to register</Link>}
+              {registrationOnly ? <Link to="/events">Cancel</Link> :
+                <button type="button" onClick={()=>setRegister(false)}>Cancel</button>}
+            </div>
           </form> : <button className="ink-btn" onClick={()=>setRegister(true)}>Register</button>}
       </>}
     </div>
@@ -239,26 +254,34 @@ function Gathering({event:e, mine, refresh, selected}) {
   </article>;
 }
 
-export default function Events() {
+export default function Events({registrationOnly = false}) {
   const {user,loading} = useAuth();
   const [params,setParams] = useSearchParams();
   const selected = params.get('event');
-  const creating = user && params.has('create');
+  // Both the auth guard and the login handler need the same redirect until arrival.
+  useEffect(() => {
+    if (registrationOnly && user && selected === sessionStorage.getItem('yp_event')) {
+      sessionStorage.removeItem('yp_event');
+    }
+  }, [registrationOnly, user, selected]);
+  const creating = !registrationOnly && user && params.has('create');
   const list = useEvents('/events');
   const dashboard = useEvents('/events/dashboard',!!user);
-  const events = [...list.items].sort((a,b)=>Number(b._id===selected)-Number(a._id===selected));
+  const events = registrationOnly ? list.items.filter(e=>e._id===selected)
+    : [...list.items].sort((a,b)=>Number(b._id===selected)-Number(a._id===selected));
+  const waiting = list.status==='loading' || (registrationOnly && user && dashboard.status==='loading');
   const refresh = () => { list.refresh(); dashboard.refresh(); };
   if (loading) return null;
   return <PageLayout>
     <div className="event-page">
-      <div className="event-row"><h1>Poetry events</h1>
-        {!user && <Link to="/">Back to Youth Poetry</Link>}
+      <div className="event-row"><h1>{registrationOnly ? 'Event registration' : 'Poetry events'}</h1>
+        {registrationOnly ? <Link to="/events">All events</Link> : !user && <Link to="/">Back to Youth Poetry</Link>}
       </div>
       {creating ? <EventForm cancel={()=>setParams({})} done={id=>{setParams({event:id});refresh();}} /> : <>
         {(list.status==='error' || (user && dashboard.status==='error')) && <button onClick={refresh}>Couldn’t load events. Retry</button>}
-        {list.status==='loading' && <p>Loading events…</p>}
-        {list.status==='ready' && !events.length && <p>No upcoming events yet.</p>}
-        {events.map(e=><Gathering key={e._id} event={e} selected={e._id===selected}
+        {waiting && <p>Loading events…</p>}
+        {list.status==='ready' && !events.length && <p>{registrationOnly ? 'This event is no longer available.' : 'No upcoming events yet.'}</p>}
+        {(!registrationOnly || !user || dashboard.status==='ready') && events.map(e=><Gathering key={e._id} event={e} selected={e._id===selected} registrationOnly={registrationOnly}
           mine={dashboard.items.find(d=>d._id===e._id)} refresh={refresh} />)}
       </>}
     </div>

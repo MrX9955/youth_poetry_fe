@@ -7,8 +7,7 @@ function saved() {
 
 export function afterLogin() {
   const id = sessionStorage.getItem('yp_event');
-  sessionStorage.removeItem('yp_event');
-  return id && /^[0-9a-f]{24}$/i.test(id) ? '/events?event=' + id : '/home';
+  return id && /^[0-9a-f]{24}$/i.test(id) ? '/events/register?event=' + id : '/home';
 }
 
 export default function Accounts({ adding = false }) {

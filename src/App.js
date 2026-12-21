@@ -17,7 +17,7 @@ import MyFilesPage from './pages/MyFilesPage';
 import ShortsPage from './pages/ShortsPage';
 import ProfilePage from './pages/ProfilePage';
 import PageLayout from './components/PageLayout';
-import Accounts from './components/Accounts';
+import Accounts, { afterLogin } from './components/Accounts';
 import UserProfilePage from './pages/UserProfilePage';
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
@@ -27,7 +27,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 function GuestRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="spinner" style={{ marginTop: 120 }} />;
-  return user ? <Navigate to="/home" replace /> : children;
+  return user ? <Navigate to={afterLogin()} replace /> : children;
 }
 
 export default function App() {
@@ -42,6 +42,7 @@ export default function App() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/events" element={<Events />} />
+        <Route path="/events/register" element={<Events registrationOnly />} />
         <Route path="/shorts" element={<ShortsPage />} />
 
         {/* Protected routes */}

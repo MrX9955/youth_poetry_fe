@@ -3,6 +3,7 @@
     { "source": "/switch-account", "destination": "/index.html" },
     { "source": "/notifications", "destination": "/index.html" },
     { "source": "/events", "destination": "/index.html" },
+    { "source": "/events/register", "destination": "/index.html" },
     { "source": "/profile", "destination": "/index.html" },
     { "source": "/home", "destination": "/index.html" }
   ]
