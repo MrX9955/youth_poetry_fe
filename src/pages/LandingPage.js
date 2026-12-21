@@ -746,7 +746,7 @@ export default function LandingPage() {
         <Founder />
         <span style={{ fontSize: 13, color: '#ffffff', fontStyle: 'normal', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
           <img src={Logo} alt="YP" style={{ width: 22, height: 22, objectFit: 'contain', borderRadius: 5 }} />
-          YP 2025 — Made With Love
+          YP 2025 — Made With Love in
           <img
             src="https://flagcdn.com/w20/in.png"
             alt="India"

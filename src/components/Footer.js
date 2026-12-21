@@ -18,7 +18,7 @@ export default function Footer() {
       <Founder />
       <div className="footer-left">
         <i className="fa-solid fa-feather-pointed" style={{ color: 'var(--gold)', fontSize: 13 }}></i>
-        YP 2025 — Made With Love
+        YP 2025 — Made With Love in
         <img
           src="https://flagcdn.com/w20/in.png"
           alt="India"
