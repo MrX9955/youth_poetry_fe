@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { loginUser, googleAuth } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import ReportFeedbackModal from '../components/ReportFeedbackModal';
+import Founder from '../components/Founder';
 import Logo from '../assets/Logo.png';
 import LoginBgImage from '../assets/my img.png';
 import { randomPortrait } from './poetPortraits';
@@ -763,12 +764,13 @@ export default function LandingPage() {
       </section>
 
       {/* ── FOOTER ── */}
-      <footer style={{
+      <footer className="landing-footer" style={{
         borderTop: '1px solid rgba(255,255,255,0.06)',
-        padding: '20px 32px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
+        padding: '20px clamp(16px, 4vw, 32px)',
+        display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
         background: 'rgba(0,0,0,0.2)', position: 'relative', zIndex: 1,
       }}>
+        <Founder />
         <span style={{ fontSize: 13, color: '#ffffff', fontStyle: 'normal', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
           <img src={Logo} alt="YP" style={{ width: 22, height: 22, objectFit: 'contain', borderRadius: 5 }} />
           YP 2025 — Made With Love

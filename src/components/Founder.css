@@ -1,0 +1,29 @@
+.footer-founder {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 16px);
+  color: #23163c;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.8;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.footer-founder img {
+  flex: none;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #c9a84c;
+}
+
+.footer-founder span { color: #654d83; font-size: 11px; }
+.footer-founder strong { font-size: 16px; letter-spacing: 0.06em; }
+.landing-footer { align-items: center; }
+.landing-footer .footer-founder { color: white; }
+.landing-footer .footer-founder span { color: #e8c96d; }
+
+@media (max-width: 768px) {
+  footer.landing-footer { flex-direction: column; align-items: flex-start; }
+  .footer-founder { margin-bottom: 6px; }
+}

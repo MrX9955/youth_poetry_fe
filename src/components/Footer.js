@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import Founder from './Founder';
 
 const SOCIAL = [
   { icon: 'fa-brands fa-facebook-f', href: 'https://facebook.com', label: 'Facebook', color: '#1877f2' },
@@ -14,6 +15,7 @@ export default function Footer() {
   const navigate = useNavigate();
   return (
     <footer className="yp-footer">
+      <Founder />
       <div className="footer-left">
         <i className="fa-solid fa-feather-pointed" style={{ color: 'var(--gold)', fontSize: 13 }}></i>
         YP 2025 — Made With Love
