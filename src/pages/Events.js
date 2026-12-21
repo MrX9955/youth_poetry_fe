@@ -171,14 +171,8 @@ function EventForm({ event, done, cancel }) {
   </form>;
 }
 
-// Keep guest input in memory only during the sign-in trip.
-let registrationDraft;
-
 function Gathering({event:e, mine, refresh, selected, registrationOnly}) {
   const {user} = useAuth();
-  const [draft] = useState(() => user && registrationOnly && registrationDraft?.id === e._id
-    ? registrationDraft : null);
-  useEffect(() => { registrationDraft = null; }, []);
   const [register,setRegister] = useState(false);
   const [showPeople,setShowPeople] = useState(false);
   const [editing,setEditing] = useState(null);
@@ -221,7 +215,7 @@ function Gathering({event:e, mine, refresh, selected, registrationOnly}) {
         </button>
         </div>
       </> : Date.parse(e.start)<=Date.now() ? <strong>Live now · {mine?.registered?'Registered':'Registration closed'}</strong>
-      : !user && !registrationOnly ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Sign in to register</Link> : <>
+      : !user ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Register</Link> : <>
         {invite && (invite.status === 'pending' ? <div className="event-row">
           <button className="ink-btn" disabled={busy} onClick={()=>act(()=>API.put(url+'/respond',{status:'accepted'}))}>Accept invite</button>
           <button disabled={busy} onClick={()=>act(()=>API.put(url+'/respond',{status:'declined'}))}>Decline</button>
@@ -229,21 +223,15 @@ function Gathering({event:e, mine, refresh, selected, registrationOnly}) {
         {mine?.registered ? <strong>Registration confirmed</strong> : register || registrationOnly ?
           <form className="event-form" onSubmit={ev=>{
             ev.preventDefault();
-            if (!user) return;
             const data = Object.fromEntries(new FormData(ev.currentTarget));
             act(()=>API.post(url+'/register',data));
           }}>
-            <label>Your name<input name="name" required defaultValue={draft?.name || (user ? poet(user) : '')} maxLength={100} /></label>
-            <label>Mobile number<input type="tel" name="mobile" required defaultValue={draft?.mobile || user?.mobile || ''} /></label>
-            <label>Registered email<input readOnly value={user?.email || ''} placeholder="Filled in after sign-in" /></label>
+            <label>Your name<input name="name" required defaultValue={poet(user)} maxLength={100} /></label>
+            <label>Mobile number<input type="tel" name="mobile" required defaultValue={user.mobile || ''} /></label>
+            <label>Registered email<input readOnly value={user.email} /></label>
             <p>These details will be shared with the organiser.</p>
             <div className="event-row">
-              {user ? <button disabled={busy} className="ink-btn">Confirm registration</button> :
-                <Link className="ink-btn" to="/" onClick={ev=>{
-                  const fields = new FormData(ev.currentTarget.closest('form'));
-                  registrationDraft = {id:e._id,name:fields.get('name'),mobile:fields.get('mobile')};
-                  sessionStorage.setItem('yp_event',e._id);
-                }}>Sign in to register</Link>}
+              <button disabled={busy} className="ink-btn">Confirm registration</button>
               {registrationOnly ? <Link to="/events">Cancel</Link> :
                 <button type="button" onClick={()=>setRegister(false)}>Cancel</button>}
             </div>
