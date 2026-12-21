@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { loginUser, googleAuth } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import ReportFeedbackModal from '../components/ReportFeedbackModal';
+import VoiceCards from './VoiceCards';
 import Founder from '../components/Founder';
 import Logo from '../assets/Logo.png';
 import LoginBgImage from '../assets/my img.png';
@@ -289,13 +290,6 @@ export default function LandingPage() {
     { n: '01', title: 'Create Account', desc: 'Sign up with your email or Google. Add your pen name and verify your identity.', icon: 'fa-solid fa-user-plus' },
     { n: '02', title: 'Share Your Art', desc: 'Write text poetry, upload PDFs, images, or record short poetry videos.', icon: 'fa-solid fa-upload' },
     { n: '03', title: 'Connect & Inspire', desc: 'Discover fellow poets, like their work, and build your creative legacy.', icon: 'fa-solid fa-heart' },
-  ];
-
-  const poets = [
-    { name: 'Mirza Ghalib', quote: '"Hazaron khwahishen aisi..."' },
-    { name: 'Gulzar', quote: '"Koi toh baat hai..."' },
-    { name: 'Kabir Das', quote: '"Dheere dheere re mana..."' },
-    { name: 'Mahadevi Varma', quote: '"Main neer bhari dukh ki badali..."' },
   ];
 
   return (
@@ -699,29 +693,7 @@ export default function LandingPage() {
             <p style={{ color: '#ffffff', fontSize: 15, fontWeight: 600, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>Legends who showed the world the power of words.</p>
           </motion.div>
 
-          <div style={{ display: 'flex', gap: 20, justifyContent: 'center', flexWrap: 'wrap' }}>
-            {poets.map((p, i) => (
-              <motion.div
-                key={p.name}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.12 }}
-                whileHover={{ y: -6, scale: 1.03 }}
-                style={{
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: 16,
-                  padding: '20px 24px',
-                  minWidth: 180,
-                  cursor: 'default',
-                }}
-              >
-                <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 15, fontStyle: 'italic', color: '#ffffff', marginBottom: 12, fontWeight: 600, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>{p.quote}</div>
-                <div style={{ fontFamily: 'Cinzel, serif', fontSize: 12, fontWeight: 700, color: '#ffffff', letterSpacing: 1, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>— {p.name}</div>
-              </motion.div>
-            ))}
-          </div>
+          <VoiceCards />
         </div>
       </section>
 
