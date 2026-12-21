@@ -7,6 +7,7 @@ import LandingPage from './pages/LandingPage';
 import SignupPage from './pages/SignupPage';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/ForgotPasswordPage';
 import Events from './pages/Events';
+import Notifications from './pages/Notifications';
 import HomePage from './pages/HomePage';
 import WriteTextPage from './pages/WriteTextPage';
 import UploadPDFPage from './pages/UploadPDFPage';
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/shorts" element={<ShortsPage />} />
 
         {/* Protected routes */}
+        <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
         <Route path="/home" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
         <Route path="/write-text" element={<ProtectedRoute><WriteTextPage /></ProtectedRoute>} />
         <Route path="/upload-pdf" element={<ProtectedRoute><UploadPDFPage /></ProtectedRoute>} />

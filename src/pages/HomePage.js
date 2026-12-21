@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { getUsers, getFollowing, toggleFollow, getAllVideos } from '../utils/api';
 import Reading from './Reading';
-import { DashboardEvents } from './Events';
 import PageLayout from '../components/PageLayout';
 import ChatBox from '../components/ChatBox';
 import './HomePage.css';
@@ -87,8 +86,6 @@ export default function HomePage() {
     <>
       <PageLayout>
         <div className="poetry-home">
-          <div className="home-title"><h1>Poetry room</h1></div>
-          <DashboardEvents />
           {status === 'error' && <div role="alert" className="poetry-panel">
             Couldn’t load poets. <button onClick={loadUsers}>Try again</button>
           </div>}

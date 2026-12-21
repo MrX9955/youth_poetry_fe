@@ -18,7 +18,7 @@ export default function Reading() {
     return ()=>{active=false;};
   },[page,retry]);
   return <section className="reading" id="reading" tabIndex={-1}>
-    <h2>Latest writing</h2>
+    <h1>Latest writing</h1>
     {posts.map(p=><article key={p._id}>
       {p.author && <Link to={'/user/'+p.author._id}>{p.author.penName || p.author.firstName}</Link>}
       <time>{new Date(p.createdAt).toLocaleDateString()}</time>

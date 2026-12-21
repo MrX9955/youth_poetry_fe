@@ -50,19 +50,20 @@ export function EventBanner() {
   </div>;
 }
 
-export function DashboardEvents() {
+export function EventNotifications() {
   const { items, status, refresh } = useEvents('/events/dashboard');
   return <section className="notice-board" id="notifications" tabIndex={-1} aria-label="Event notifications">
     <div className="event-row"><h2>Event notifications</h2><Link to="/events">All events →</Link></div>
+    {status === 'loading' && <p>Loading invitations…</p>}
     {status === 'error' && <button onClick={refresh}>Retry notifications</button>}
     {status === 'ready' && !items.length && <p>Invitations and replies will appear here.</p>}
     <div aria-live="polite">
       {items.map(e => {
         const invite = e.invitations[0];
-        const accepted = e.invitations.filter(i => i.status === 'accepted');
+        const replies = e.invitations.filter(i => i.status !== 'pending').map(i => i.name + ' ' + i.status);
         return <Link key={e._id} className="event-note" to={eventURL(e._id)}>
           <strong>{e.name}</strong>
-          <span>{e.own ? [accepted.length ? accepted.map(i=>i.name).join(', ') + ' accepted your invitation' : '', e.count + ' registered'].filter(Boolean).join(' · ')
+          <span>{e.own ? [...replies, e.count + ' registered'].join(' · ')
             : [invite?.status === 'pending' ? 'You’re invited · Respond' : invite && 'Invitation ' + invite.status, e.registered && 'Registered'].filter(Boolean).join(' · ')}</span>
         </Link>;
       })}
