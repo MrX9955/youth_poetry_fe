@@ -21,17 +21,17 @@
 .event-strip a { display:flex; gap:8px 20px; align-items:center; justify-content:center; padding:12px 18px; color:#fff; font-size:14px; text-align:center; flex-wrap:wrap; overflow-wrap:anywhere; }
 .event-strip strong,.event-strip b { color:#f5d387; }
 .event-strip strong { text-transform:uppercase; letter-spacing:.12em; font-size:11px; }
-.notice-board,.accounts,.gathering,.reading article,.event-page > .event-form {
+.notice-board,.accounts,.gathering,.event-page > .event-form {
   background:white; border:1px solid var(--line); border-radius:18px;
   padding:clamp(16px,2.2vw,28px); box-shadow:0 4px 16px #32145707;
 }
 .accounts { max-width:680px; margin:16px auto; display:grid; gap:10px; }
-.accounts button,.event-page button,.reading button,.notice-board button {
+.accounts button,.event-page button,.notice-board button {
   color:#552197; font-weight:600; padding:9px 14px; border-radius:10px; background:#f4effa; min-height:42px;
 }
 .accounts button:disabled,.event-page button:disabled { opacity:.6; cursor:wait; }
 .event-page p,.accounts p,.notice-board p { color:#655972; font-size:14px; line-height:1.6; }
-.accounts h2,.event-page h2,.reading h3 { font:700 24px/1.3 Georgia,serif; }
+.accounts h2,.event-page h2 { font:700 24px/1.3 Georgia,serif; }
 .event-page .ink-btn,.accounts .ink-btn {
   background:#5421a0; color:white; border:1px solid #5421a0; display:inline-flex;
   justify-content:center; align-items:center; min-height:44px; padding:10px 18px;
@@ -51,15 +51,11 @@
 .invite-list label { display:flex; align-items:center; cursor:pointer; padding:10px; }
 .invite-list input { accent-color:#5421a0; height:18px; width:18px; flex:none; }
 .notice-board .event-row { margin-bottom:8px; }
-.notice-board a,.reading a,.reading summary { color:#6020a7; font-size:14px; font-weight:600; cursor:pointer; }
+.notice-board a { color:#6020a7; font-size:14px; font-weight:600; cursor:pointer; }
 .event-note { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:12px 0; border-top:1px solid var(--line); }
 .event-note span { font-weight:500; }
-.poetry-home .poetry-grid { grid-template-columns:minmax(0,1fr) minmax(294px,32%); }
+
 .community,.reading { display:grid; gap:16px; min-width:0; grid-template-columns:minmax(0,1fr); }
-.reading > h2 { margin:4px 0; }
-.reading time { float:right; color:#756585; font-size:12px; }
-.reading .verse { white-space:pre-wrap; font:18px/1.8 Georgia,serif; margin:14px 0; }
-.reading h3 { margin-top:18px; }
 .public-nav button { min-height:40px; }
 .welcome .landing-hero-inner { margin:auto; gap:24px !important; }
 @media(max-width:1050px){
@@ -67,7 +63,7 @@
   .welcome .landing-hero-text { flex-basis:100% !important; max-width:700px !important; }
 }
 @media(max-width:850px){
-  .poetry-home .poetry-grid { grid-template-columns:minmax(0,1fr); }
+
   .community .poet-list { max-height:154px; }
 }
 @media(max-width:768px){

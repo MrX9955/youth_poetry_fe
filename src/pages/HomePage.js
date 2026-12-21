@@ -83,7 +83,7 @@ export default function HomePage() {
             <aside className="community" id="messages" tabIndex={-1}>
             {status === 'ready' && <>
               <section className="poetry-panel conversations">
-                <h2>Messages</h2>
+                <h2><i aria-hidden="true" className="fa-regular fa-comments" />Messages</h2>
                 {following.length === 0 && <p>Follow a poet to start a conversation.</p>}
                 <div className="poet-list">
                   {following.map(u => (
@@ -95,7 +95,7 @@ export default function HomePage() {
                 </div>
               </section>
               <section className="poetry-panel suggestions">
-                <h2>Suggested for you</h2>
+                <h2><i aria-hidden="true" className="fa-solid fa-user-plus" />Suggested for you</h2>
                 {!suggested.length && <p>No new suggestions right now.</p>}
                 <div className="poet-list">
                   {suggested.slice(0, limit).map(u => (
