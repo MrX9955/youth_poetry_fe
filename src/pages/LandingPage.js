@@ -7,6 +7,7 @@ import { loginUser, googleAuth } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import ReportFeedbackModal from '../components/ReportFeedbackModal';
 import VoiceCards from './VoiceCards';
+import WritingFeather from '../components/WritingFeather';
 import Founder from '../components/Founder';
 import Logo from '../assets/Logo.png';
 import LoginBgImage from '../assets/my img.png';
@@ -711,7 +712,7 @@ export default function LandingPage() {
             padding: '56px 40px',
           }}
         >
-          <div style={{ fontSize: 48, marginBottom: 20 }}>🪶</div>
+          <WritingFeather />
           <h2 style={{ fontFamily: 'Cinzel, serif', fontSize: 'clamp(24px, 4vw, 38px)', fontWeight: 700, color: '#ffffff', marginBottom: 16, textRendering: 'optimizeLegibility', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
             Ready to Share Your Voice?
           </h2>
