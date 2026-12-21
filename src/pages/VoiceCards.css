@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  src: url('../assets/fonts/tiro-hindi-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 .voice-card {
   color: white;
   max-width: 680px;
@@ -17,6 +25,10 @@
   white-space: pre-line;
   text-wrap: balance;
   font: 500 clamp(17px, 2vw, 21px)/1.65 'Nirmala UI', sans-serif;
+}
+.voice-card blockquote:lang(hi) {
+  font: italic 400 clamp(20px, 2.2vw, 26px)/1.75 'Tiro Devanagari Hindi', 'Nirmala UI', serif;
+  color: #fff8ea;
 }
 .voice-card blockquote:lang(en) {
   font: italic 600 clamp(19px, 2vw, 24px)/1.45 'Cormorant Garamond', Georgia, serif;
