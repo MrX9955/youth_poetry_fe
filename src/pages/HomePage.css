@@ -1,5 +1,5 @@
 .poetry-home {
-  max-width: 780px;
+  max-width: 1520px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0,1fr);
@@ -14,20 +14,55 @@
 .poetry-home a { color: inherit; text-decoration: none; }
 .poetry-home button { color: #5923bb; font-size: 14px; font-weight: 600; min-height: 42px; }
 .poetry-home button:disabled { opacity: .6; cursor: wait; }
-.poetry-grid, .poetry-home .community {
+.poetry-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(225px, 1fr) minmax(265px, 1.1fr);
+  gap: clamp(14px, 1.5vw, 24px);
+}
+.poetry-grid > :only-child { grid-column: 1/-1; }
+.poetry-grid > .poetry-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  width: 100%;
+  min-height: 400px;
+}
+.poetry-grid:has(.read-toggle[aria-expanded="true"]) > .poetry-panel {
+  align-self: start;
+}
+.poetry-grid .poetry-panel h2 {
+  min-height: 42px;
+  border-bottom: 1px solid #eee8f5;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+}
+.poetry-grid .poetry-panel > p {
+  margin: auto;
+  max-width: 24ch;
+  text-align: center;
+  padding: 24px 0;
 }
 .poetry-home .reading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 400px;
   color: #fffaf0;
   background: radial-gradient(ellipse at top right, #643494, transparent 65%), #29134e;
-  padding: clamp(20px, 4vw, 36px);
+  padding: clamp(20px, 2vw, 32px);
   border-radius: 20px;
   box-shadow: 0 10px 28px #32145718;
   overflow-wrap: anywhere;
 }
+.reading > div[aria-live], .reading article {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+}
+.reading article .reading-byline { margin-top: auto; }
+.reading .verse { padding-bottom: 14px; }
+.reading .read-toggle { align-self: flex-start; }
 .reading-top, .reading-byline, .reading-pager {
   display: flex;
   gap: 10px;
@@ -70,8 +105,8 @@
 .reading .reading-status { color: #fff; margin-top: 16px; }
 .poetry-home .poetry-panel h2 { display: flex; gap: 10px; align-items: center; font-size: 19px; }
 .poetry-panel h2 i { color: #7042b4; font-size: 17px; }
-.poetry-panel .poet-list { max-height: 272px; }
-.poetry-home .poet-row button { padding: 0 20px; border-radius: 24px; }
+.poetry-panel .poet-list { max-height: 300px; }
+.poetry-home .poet-row button { padding: 0 14px; border-radius: 24px; min-height: 36px; }
 .poetry-panel {
   min-width: 0;
   padding: clamp(16px, 2vw, 22px);
@@ -83,9 +118,10 @@
 }
 .poet-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
 .poet-strip a { flex: 0 0 74px; min-width: 0; display: grid; justify-items: center; gap: 8px; font-size: 12px; }
-.poet-avatar {
+.poetry-home .poet-avatar {
   display: grid;
   place-items: center;
+  align-content: center;
   background: #efe8ff;
   color: #5420ad;
   font-size: 14px;
@@ -96,7 +132,7 @@
   object-fit: cover;
   border-radius: 50%;
 }
-.poet-strip .poet-avatar { width: 54px; height: 54px; }
+.poetry-home .poet-strip .poet-avatar { width: 54px; height: 54px; }
 .poet-list { max-height: min(56vh, 440px); overflow-y: auto; padding-right: 4px; }
 .poet-row, .poet-row a {
   display: flex;
@@ -108,17 +144,22 @@
   font-size: 14px;
   font-weight: 600;
 }
-.poet-row { padding: 10px 2px; }
+.poetry-home .poet-row { padding: 8px 2px; flex-wrap: nowrap; justify-content: flex-start; gap: 10px; }
+.poetry-home .poet-row a { flex: 1; }
 .poet-row + .poet-row { border-top: 1px solid #f2eff6; }
-.poet-name { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.poetry-home .poet-name { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.poetry-home .poet-row .poet-name { font-size: 14px; color: #34234c; }
 .poet-row i { margin-left: auto; }
 .poet-row button { flex: none; padding: 0 12px; border-radius: 12px; background: #f3edff; }
 .poet-row button:hover { color: white; background: #5923bb; }
 .poet-row a:hover, .poet-strip a:hover, .conversations button:hover { color: #7131de; }
-@media (max-width: 999px) {
-  .poetry-grid { gap: 14px; }
+@media (max-width: 960px) {
+  .poetry-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .poetry-home .reading { grid-column: 1/-1; min-height: 0; }
+  .poetry-grid > .poetry-panel { min-height: 0; align-self: stretch; }
 }
 @media (max-width: 600px) {
+  .poetry-grid { grid-template-columns: minmax(0,1fr); }
   .poetry-home { gap: 14px; }
   .poetry-home h1 { font-size: 23px; }
   .poet-row, .poet-row a { gap: 8px; }

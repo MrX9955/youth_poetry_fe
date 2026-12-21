@@ -80,9 +80,8 @@ export default function HomePage() {
           )}
           <div className="poetry-grid">
             <Reading />
-            <aside className="community" id="messages" tabIndex={-1}>
             {status === 'ready' && <>
-              <section className="poetry-panel conversations">
+              <section className="poetry-panel conversations" id="messages" tabIndex={-1}>
                 <h2><i aria-hidden="true" className="fa-regular fa-comments" />Messages</h2>
                 {following.length === 0 && <p>Follow a poet to start a conversation.</p>}
                 <div className="poet-list">
@@ -112,7 +111,6 @@ export default function HomePage() {
                 </div>
               </section>
             </>}
-            </aside>
           </div>
         </div>
       </PageLayout>

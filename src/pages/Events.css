@@ -55,16 +55,11 @@
 .event-note { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:12px 0; border-top:1px solid var(--line); }
 .event-note span { font-weight:500; }
 
-.community,.reading { display:grid; gap:16px; min-width:0; grid-template-columns:minmax(0,1fr); }
 .public-nav button { min-height:40px; }
 .welcome .landing-hero-inner { margin:auto; gap:24px !important; }
 @media(max-width:1050px){
   .welcome .landing-hero-inner { justify-content:center !important; }
   .welcome .landing-hero-text { flex-basis:100% !important; max-width:700px !important; }
-}
-@media(max-width:850px){
-
-  .community .poet-list { max-height:154px; }
 }
 @media(max-width:768px){
   .public-nav { padding:0 14px !important; }
