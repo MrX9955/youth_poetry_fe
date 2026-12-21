@@ -52,7 +52,7 @@ export function EventBanner() {
 
 export function DashboardEvents() {
   const { items, status, refresh } = useEvents('/events/dashboard');
-  return <section className="notice-board" aria-label="Event notifications">
+  return <section className="notice-board" id="notifications" tabIndex={-1} aria-label="Event notifications">
     <div className="event-row"><h2>Event notifications</h2><Link to="/events">All events →</Link></div>
     {status === 'error' && <button onClick={refresh}>Retry notifications</button>}
     {status === 'ready' && !items.length && <p>Invitations and replies will appear here.</p>}

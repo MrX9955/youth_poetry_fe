@@ -2,7 +2,6 @@
 .piece-types { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
 .piece-types button { background:#efe8fa; color:#4c217b; font-weight:600; min-height:42px; border-radius:10px; }
 .piece-types button[aria-pressed=true] { background:#522198; color:white; }
-@media(min-width:601px) and (max-width:940px) { .wordmark { display:none; } }
 @media(max-width:480px) {
   .landing-hero-text button { width:100%; justify-content:center; }
   .landing-hero-text > div:last-child { gap:14px !important; }
@@ -33,13 +32,12 @@
 .accounts button:disabled,.event-page button:disabled { opacity:.6; cursor:wait; }
 .event-page p,.accounts p,.notice-board p { color:#655972; font-size:14px; line-height:1.6; }
 .accounts h2,.event-page h2,.reading h3 { font:700 24px/1.3 Georgia,serif; }
-.event-page .ink-btn,.home-title .ink-btn,.home-title .outline-btn,.accounts .ink-btn {
+.event-page .ink-btn,.accounts .ink-btn {
   background:#5421a0; color:white; border:1px solid #5421a0; display:inline-flex;
   justify-content:center; align-items:center; min-height:44px; padding:10px 18px;
   font-size:14px; font-weight:600; border-radius:11px; text-decoration:none;
 }
-.home-title .outline-btn { background:white; color:#5421a0; }
-.event-page .ink-btn:hover,.home-title a:hover,.accounts .ink-btn:hover { background:#361169; color:white; }
+.event-page .ink-btn:hover,.accounts .ink-btn:hover { background:#361169; color:white; }
 .gathering {display:grid; grid-template-columns:minmax(180px,32%) minmax(0,1fr); gap:26px; align-items:start;}
 .gathering.selected { border-color:#9668cc; }
 .gathering img { width:100%; max-height:410px; object-fit:contain; border-radius:12px; background:#f8f4fb; }
@@ -64,17 +62,13 @@
 .reading h3 { margin-top:18px; }
 .public-nav button { min-height:40px; }
 .welcome .landing-hero-inner { margin:auto; gap:24px !important; }
-.yp-header .yp-actions { gap:0; }
-.yp-header .yp-actions a { padding:0 10px; }
 @media(max-width:1050px){
-  .yp-header .yp-actions a { flex-direction:column; gap:5px; font-size:11px; }
   .welcome .landing-hero-inner { justify-content:center !important; }
   .welcome .landing-hero-text { flex-basis:100% !important; max-width:700px !important; }
 }
 @media(max-width:850px){
   .poetry-home .poetry-grid { grid-template-columns:minmax(0,1fr); }
   .community .poet-list { max-height:154px; }
-  .yp-header .yp-actions a { padding:0 6px; }
 }
 @media(max-width:768px){
   .public-nav { padding:0 14px !important; }
@@ -86,10 +80,4 @@
   .landing-hero-text > div { justify-content:center; flex-wrap:wrap; }
   .landing-hero-login > div { padding:26px 16px !important; }
   .gathering { grid-template-columns:minmax(0,1fr); gap:18px; }
-}
-@media(max-width:600px){
-  .yp-header .yp-actions { grid-template-columns:repeat(7,minmax(0,1fr)); }
-  .yp-header .yp-actions a { padding:0; font-size:10px; }
-  .home-title .event-row { width:100%; display:grid; grid-template-columns:1fr 1fr; }
-  .home-title .event-row a { padding:10px 4px; font-size:13px; }
 }

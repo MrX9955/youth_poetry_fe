@@ -24,7 +24,7 @@ export default function Accounts({ adding = false }) {
     window.location.assign(next?'/profile':'/?add=1');
   }
   if (adding && !others.length) return null;
-  return <section className="accounts">
+  return <section className="accounts" id="accounts" tabIndex={-1}>
     <h2>Switch account</h2>
     {user && <p>{user.email} · Active</p>}
     {others.map(a=><button key={a.id} onClick={()=>select(a)}>Switch to {a.label}</button>)}

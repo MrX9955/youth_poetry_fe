@@ -17,7 +17,7 @@ export default function Reading() {
     }).catch(()=>{if(active)setState('error');});
     return ()=>{active=false;};
   },[page,retry]);
-  return <section className="reading">
+  return <section className="reading" id="reading" tabIndex={-1}>
     <h2>Latest writing</h2>
     {posts.map(p=><article key={p._id}>
       {p.author && <Link to={'/user/'+p.author._id}>{p.author.penName || p.author.firstName}</Link>}

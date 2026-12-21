@@ -87,10 +87,7 @@ export default function HomePage() {
     <>
       <PageLayout>
         <div className="poetry-home">
-          <div className="event-row home-title"><h1>Poetry room</h1>
-            <div className="event-row"><Link className="ink-btn" to="/write-text">Write a piece</Link>
-            <Link className="outline-btn" to="/events?create=1">Create event</Link></div>
-          </div>
+          <div className="home-title"><h1>Poetry room</h1></div>
           <DashboardEvents />
           {status === 'error' && <div role="alert" className="poetry-panel">
             Couldn’t load poets. <button onClick={loadUsers}>Try again</button>
@@ -110,7 +107,7 @@ export default function HomePage() {
           )}
           <div className="poetry-grid">
             <Reading />
-            <aside className="community">
+            <aside className="community" id="messages" tabIndex={-1}>
             {status === 'ready' && <>
               <section className="poetry-panel conversations">
                 <h2>Messages</h2>

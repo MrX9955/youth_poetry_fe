@@ -1,14 +1,54 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link, NavLink } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
+
+const sections = [
+  ['Create', [
+    ['/write-text', 'fa-solid fa-pen-nib', 'Write a piece'],
+    ['/upload-pdf', 'fa-regular fa-file-pdf', 'Upload PDF'],
+    ['/upload-image', 'fa-regular fa-image', 'Upload image'],
+    ['/upload-video', 'fa-solid fa-film', 'Upload video'],
+  ]],
+  ['Community', [
+    ['/home', 'fa-solid fa-house', 'Dashboard'],
+    ['/home#reading', 'fa-solid fa-book-open', 'Read writing'],
+    ['/my-files', 'fa-regular fa-folder-open', 'My files'],
+    ['/shorts', 'fa-solid fa-play', 'Shorts'],
+    ['/home#messages', 'fa-regular fa-comment-dots', 'Messages'],
+    ['/home#notifications', 'fa-regular fa-bell', 'Notifications'],
+  ]],
+  ['Events', [
+    ['/events', 'fa-regular fa-calendar', 'All events'],
+    ['/events?create=1', 'fa-solid fa-plus', 'Create event'],
+  ]],
+  ['Account', [
+    ['/profile', 'fa-regular fa-user', 'Edit profile'],
+    ['/profile#accounts', 'fa-solid fa-user-group', 'Switch account'],
+  ]],
+];
 
 export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+  const trigger = useRef(null);
+  useEffect(() => {
+    setDropdownOpen(false);
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    }
+  }, [location]);
+
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -51,30 +91,22 @@ export default function Header() {
           />
           <span className="wordmark">Youth Poetry</span>
         </Link>
-      {user && (
-        <nav className="yp-actions" aria-label="Poetry tools">
-          {[
-              { path: '/write-text',   icon: 'fa-solid fa-pen-nib',       label: 'Write' },
-              { path: '/upload-pdf',   icon: 'fa-regular fa-file-pdf',    label: 'PDF' },
-              { path: '/upload-image', icon: 'fa-regular fa-image',       label: 'Image' },
-              { path: '/upload-video', icon: 'fa-solid fa-film',          label: 'Video' },
-              { path: '/events', icon: 'fa-regular fa-calendar', label: 'Events' },
-              { path: '/my-files',     icon: 'fa-regular fa-folder-open', label: 'Files' },
-              { path: '/shorts',       icon: 'fa-solid fa-play',          label: 'Shorts' },
-          ].map(item => (
-            <NavLink key={item.path} to={item.path}>
-              <i aria-hidden="true" className={item.icon} />
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-      )}
+
       <div className="yp-header-right">
         {user ? (
           <>
-            <div className="dropdown-wrapper" ref={dropdownRef}>
+            <div className="dropdown-wrapper" ref={dropdownRef}
+              onBlur={e => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setDropdownOpen(false);
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Escape') {
+                  setDropdownOpen(false);
+                  trigger.current.focus();
+                }
+              }}>
               <motion.button
-                className="yp-avatar-btn"
+                ref={trigger} className="yp-avatar-btn" aria-controls={dropdownOpen ? "profile-links" : undefined}
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 aria-label="Profile menu" aria-expanded={dropdownOpen} title="Profile"
                 whileHover={{ scale: 1.06 }}
@@ -86,7 +118,7 @@ export default function Header() {
               <AnimatePresence>
                 {dropdownOpen && (
                   <motion.div
-                    className="dropdown-menu"
+                    id="profile-links" className="dropdown-menu"
                     initial={{ opacity: 0, y: -10, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.96 }}
@@ -96,9 +128,19 @@ export default function Header() {
                       <div className="dropdown-header-name">{user.penName || `${user.firstName} ${user.lastName}`}</div>
                       <div className="dropdown-header-email">{user.email}</div>
                     </div>
-                    <button className="dropdown-item" onClick={() => { navigate('/profile'); setDropdownOpen(false); }}>
-                      <i className="fa-regular fa-user"></i> Manage Profile
-                    </button>
+                    <nav aria-label="Profile shortcuts">
+                      {sections.map(([title, links]) => (
+                        <div className="profile-group" key={title}>
+                          <h3>{title}</h3>
+                          {links.map(([to, icon, label]) => (
+                            <Link className="dropdown-item" key={to} to={to}
+                              onClick={() => setDropdownOpen(false)}>
+                              <i className={icon} aria-hidden="true" />{label}
+                            </Link>
+                          ))}
+                        </div>
+                      ))}
+                    </nav>
                     <hr className="dropdown-divider" />
                     <button className="dropdown-item danger" onClick={handleLogout}>
                       <i className="fa-solid fa-right-from-bracket"></i> Sign Out
