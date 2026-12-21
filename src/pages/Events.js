@@ -183,7 +183,7 @@ export default function Events() {
   return <PageLayout>
     <div className="event-page">
       <div className="event-row"><h1>Poetry events</h1>
-        {!creating && (user ? <button className="ink-btn" onClick={()=>setParams({create:'1'})}>Create event</button> : <Link to="/">Back to Youth Poetry</Link>)}
+        {!user && <Link to="/">Back to Youth Poetry</Link>}
       </div>
       {creating ? <CreateEvent cancel={()=>setParams({})} done={id=>{setParams({event:id});refresh();}} /> : <>
         {(list.status==='error' || (user && dashboard.status==='error')) && <button onClick={refresh}>Couldn’t load events. Retry</button>}

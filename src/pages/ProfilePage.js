@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { useLocation } from 'react-router-dom';
 import Accounts from '../components/Accounts';
 import PageLayout from '../components/PageLayout';
 import { useAuth } from '../context/AuthContext';
 import { updateProfile, changePassword } from '../utils/api';
 
 export default function ProfilePage() {
-  const { user, updateUser } = useAuth();
+  const { hash } = useLocation();
+  const { user, updateUser, logout } = useAuth();
   const [tab, setTab]             = useState('profile');
   const [loading, setLoading]     = useState(false);
   const [avatarFile, setAvatarFile] = useState(null);
@@ -62,9 +64,9 @@ export default function ProfilePage() {
   const getInitial = () => (user?.penName || user?.firstName || 'U')[0].toUpperCase();
 
   return (
-    <PageLayout title="Manage Profile" icon="fa-regular fa-user">
+    <PageLayout title="My Profile" icon="fa-regular fa-user">
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
-        <Accounts />
+        {hash === '#accounts' && <Accounts />}
 
         {/* Avatar section */}
         <motion.div
@@ -197,6 +199,9 @@ export default function ProfilePage() {
             </div>
           )}
         </motion.div>
+        <button className="btn btn-ghost" style={{ marginTop: 18, color: 'var(--red)' }} onClick={logout}>
+          <i className="fa-solid fa-right-from-bracket" /> Sign Out
+        </button>
       </div>
     </PageLayout>
   );

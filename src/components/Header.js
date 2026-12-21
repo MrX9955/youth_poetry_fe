@@ -1,36 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { useNavigate, Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
 
-const sections = [
-  ['Create', [
-    ['/write-text', 'fa-solid fa-pen-nib', 'Write a piece'],
-    ['/upload-pdf', 'fa-regular fa-file-pdf', 'Upload PDF'],
-    ['/upload-image', 'fa-regular fa-image', 'Upload image'],
-    ['/upload-video', 'fa-solid fa-film', 'Upload video'],
-  ]],
-  ['Community', [
-    ['/home', 'fa-solid fa-house', 'Dashboard'],
-    ['/home#reading', 'fa-solid fa-book-open', 'Read writing'],
-    ['/my-files', 'fa-regular fa-folder-open', 'My files'],
-    ['/shorts', 'fa-solid fa-play', 'Shorts'],
-    ['/home#messages', 'fa-regular fa-comment-dots', 'Messages'],
-    ['/home#notifications', 'fa-regular fa-bell', 'Notifications'],
-  ]],
-  ['Events', [
-    ['/events', 'fa-regular fa-calendar', 'All events'],
-    ['/events?create=1', 'fa-solid fa-plus', 'Create event'],
-  ]],
-  ['Account', [
-    ['/profile', 'fa-regular fa-user', 'Edit profile'],
-    ['/profile#accounts', 'fa-solid fa-user-group', 'Switch account'],
-  ]],
+const profileLinks = [
+  ['/profile', 'fa-regular fa-user', 'My Profile'],
+  ['/home#notifications', 'fa-regular fa-bell', 'Notifications'],
+  ['/profile#accounts', 'fa-solid fa-user-group', 'Switch Account'],
+  ['/events?create=1', 'fa-solid fa-calendar-plus', 'Create Event'],
 ];
 
 export default function Header() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -67,7 +49,6 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const handleLogout = () => { logout(); navigate('/'); };
   const getInitial = () => (user?.penName || user?.firstName || 'U')[0].toUpperCase();
 
   return (
@@ -91,7 +72,24 @@ export default function Header() {
           />
           <span className="wordmark">Youth Poetry</span>
         </Link>
-
+      {user && (
+        <nav className="yp-actions" aria-label="Poetry tools">
+          {[
+              { path: '/write-text',   icon: 'fa-solid fa-pen-nib',       label: 'Write' },
+              { path: '/upload-pdf',   icon: 'fa-regular fa-file-pdf',    label: 'PDF' },
+              { path: '/upload-image', icon: 'fa-regular fa-image',       label: 'Image' },
+              { path: '/upload-video', icon: 'fa-solid fa-film',          label: 'Video' },
+              { path: '/events', icon: 'fa-regular fa-calendar', label: 'Events' },
+              { path: '/my-files',     icon: 'fa-regular fa-folder-open', label: 'Files' },
+              { path: '/shorts',       icon: 'fa-solid fa-play',          label: 'Shorts' },
+          ].map(item => (
+            <NavLink key={item.path} to={item.path}>
+              <i aria-hidden="true" className={item.icon} />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
       <div className="yp-header-right">
         {user ? (
           <>
@@ -124,27 +122,14 @@ export default function Header() {
                     exit={{ opacity: 0, y: -8, scale: 0.96 }}
                     transition={{ duration: 0.18, ease: 'easeOut' }}
                   >
-                    <div className="dropdown-header">
-                      <div className="dropdown-header-name">{user.penName || `${user.firstName} ${user.lastName}`}</div>
-                      <div className="dropdown-header-email">{user.email}</div>
-                    </div>
                     <nav aria-label="Profile shortcuts">
-                      {sections.map(([title, links]) => (
-                        <div className="profile-group" key={title}>
-                          <h3>{title}</h3>
-                          {links.map(([to, icon, label]) => (
-                            <Link className="dropdown-item" key={to} to={to}
-                              onClick={() => setDropdownOpen(false)}>
-                              <i className={icon} aria-hidden="true" />{label}
-                            </Link>
-                          ))}
-                        </div>
+                      {profileLinks.map(([to, icon, label]) => (
+                        <Link className="dropdown-item" key={to} to={to}
+                          onClick={() => setDropdownOpen(false)}>
+                          <i className={icon} aria-hidden="true" />{label}
+                        </Link>
                       ))}
                     </nav>
-                    <hr className="dropdown-divider" />
-                    <button className="dropdown-item danger" onClick={handleLogout}>
-                      <i className="fa-solid fa-right-from-bracket"></i> Sign Out
-                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
