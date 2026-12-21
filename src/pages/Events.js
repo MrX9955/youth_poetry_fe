@@ -95,31 +95,50 @@ export function EventNotifications() {
   </section>;
 }
 
-function CreateEvent({ done, cancel }) {
+function localDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return new Date(+date - date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+
+function EventForm({ event, done, cancel }) {
   const [users,setUsers] = useState([]);
   const [search,setSearch] = useState('');
   const [ids,setIds] = useState([]);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState(false);
   useEffect(() => {
+    if (event) return;
     Promise.all([getUsers(),getFollowing()]).then(results => {
       const all = results.flatMap(r=>r.data.users);
       setUsers([...new Map(all.map(u=>[u._id,u])).values()].sort((a,b)=>poet(a).localeCompare(poet(b))));
     }).catch(()=>setError(true));
-  },[]);
+  },[event]);
   async function submit(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const start = new Date(data.get('start'));
-    const end = new Date(data.get('end'));
-    if (!(start > new Date())) return toast.error('Select a future date and time.');
-    if (!(end > start)) return toast.error('End date and time must be after the start.');
+    const parse = key => new Date(event?.[key] && data.get(key) === localDate(event[key]) ? event[key] : data.get(key));
+    const start = parse('start');
+    const end = parse('end');
+    if (!(start > new Date()) && +start !== Date.parse(event?.start)) return toast.error('Select a future date and time.');
+    if (!(end > start && end > new Date())) return toast.error('End date and time must be after the start and in the future.');
     if (data.get('poster').size > 4194304) return toast.error('Choose a poster up to 4 MB.');
     data.set('start',start.toISOString());
     data.set('end',end.toISOString());
-    data.set('invitees',JSON.stringify(ids));
+    if (event) {
+      data.set('revision',event.revision || 0);
+      if (!data.get('poster').size) data.delete('poster');
+    } else data.set('invitees',JSON.stringify(ids));
     setBusy(true);
     try {
+      if (event) {
+        const {data: result} = await API.put('/events/'+event._id,data);
+        if (!result.changed) toast('No changes. No emails sent.');
+        else if (result.failedEmails) toast.error('Event saved. Emails sent: '+result.sent+'. Failed: '+result.failedEmails+'.',{duration:8000});
+        else toast.success('Event saved. Emails sent: '+result.sent+'.');
+        done(event._id);
+        return;
+      }
       const result = await API.post('/events',data);
       toast.success('Event published');
       if (result.data.failedEmails) toast.error(result.data.failedEmails + ' emails failed. Dashboard invitations were saved.');
@@ -127,15 +146,16 @@ function CreateEvent({ done, cancel }) {
     } catch (err) { toast.error(message(err)); setBusy(false); }
   }
   return <form className="event-form" onSubmit={submit}>
-    <h2>Host a gathering</h2>
-    <label>Event name<input required name="name" maxLength={100} placeholder="Open mic, poetry reading or concert" /></label>
-    <label>Poster · up to 4 MB<input required name="poster" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
+    <h2>{event?'Edit event':'Host a gathering'}</h2>
+    <label>Event name<input required name="name" defaultValue={event?.name} maxLength={100} placeholder="Open mic, poetry reading or concert" /></label>
+    <label>{event?'Replace poster (optional)':'Poster'} · up to 4 MB<input required={!event} name="poster" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
     <p>Local time · {zone}</p>
     <div className="event-dates">
-      <label>Start date and time<input required name="start" type="datetime-local" /></label>
-      <label>End date and time<input required name="end" type="datetime-local" /></label>
+      <label>Start date and time<input required name="start" type="datetime-local" defaultValue={localDate(event?.start)} readOnly={Date.parse(event?.start)<=Date.now()} /></label>
+      <label>End date and time<input required name="end" type="datetime-local" defaultValue={localDate(event?.end)} /></label>
     </div>
-    <label>Venue and address<input required name="address" maxLength={300} placeholder="Venue, street, city" /></label>
+    <label>Venue and address<input required name="address" defaultValue={event?.address} maxLength={300} placeholder="Venue, street, city" /></label>
+    {event ? <p>Saving changes emails all registered attendees. Leave the poster blank to keep the current image.</p> : <>
     <label>Invite poets · {ids.length}/20<input type="search" placeholder="Search by name or pen name" value={search} onChange={e=>setSearch(e.target.value)} /></label>
     {error && <p role="alert">Couldn’t load poets. Close and reopen this form to retry.</p>}
     <div className="invite-list">
@@ -145,7 +165,8 @@ function CreateEvent({ done, cancel }) {
           onChange={e=>setIds(e.target.checked?[...ids,u._id]:ids.filter(id=>id!==u._id))} />{poet(u)}</label>)}
     </div>
     <p>Publishing lists this event publicly and sends each selected poet a dashboard invitation and email.</p>
-    <div className="event-row"><button disabled={busy} className="ink-btn">{busy?'Publishing…':'Publish event'}</button>
+    </>}
+    <div className="event-row"><button disabled={busy} className="ink-btn">{event ? (busy?'Saving…':'Save changes') : (busy?'Publishing…':'Publish event')}</button>
       <button type="button" disabled={busy} onClick={cancel}>Cancel</button></div>
   </form>;
 }
@@ -154,6 +175,7 @@ function Gathering({event:e, mine, refresh, selected}) {
   const {user} = useAuth();
   const [register,setRegister] = useState(false);
   const [showPeople,setShowPeople] = useState(false);
+  const [editing,setEditing] = useState(null);
   const [busy,setBusy] = useState(false);
   const invite = !mine?.own && mine?.invitations[0];
   const url = '/events/' + e._id;
@@ -161,11 +183,6 @@ function Gathering({event:e, mine, refresh, selected}) {
     setBusy(true);
     try {
       const {data} = await task();
-      if (data.end) {
-        toast.success('End time saved');
-        refresh();
-        return;
-      }
       setRegister(false);
       toast.success(data.registered?'Registration confirmed':'Invitation ' + data.status);
       if (data.failedEmails) toast.error('Reply saved. The organiser’s email could not be delivered.');
@@ -173,6 +190,10 @@ function Gathering({event:e, mine, refresh, selected}) {
     } catch (err) { toast.error(message(err)); }
     finally { setBusy(false); }
   }
+  if (editing && mine?.own) return <article className="gathering selected">
+    <img src={editing.poster} alt="Current event poster" />
+    <EventForm event={editing} cancel={()=>setEditing(null)} done={()=>{setEditing(null);refresh();}} />
+  </article>;
   return <article className={'gathering' + (selected?' selected':'')}>
     <img src={e.poster} alt={e.name + ' poster'} loading="lazy" />
     <div className="event-details">
@@ -181,24 +202,18 @@ function Gathering({event:e, mine, refresh, selected}) {
       </div>
       <h2>{e.name}</h2><p>{e.address}</p><p>Hosted by {poet(e.host)}</p>
       {mine?.own ? <>
-        {!e.end && <form className="event-form" onSubmit={ev=>{
-          ev.preventDefault();
-          const end = new Date(new FormData(ev.currentTarget).get('end'));
-          if (!(end > new Date(e.start))) return toast.error('Choose an end after the start.');
-          act(()=>API.put(url+'/end',{end:end.toISOString()}));
-        }}>
-          <label>End date and time<input required name="end" type="datetime-local" /></label>
-          <button disabled={busy}>Set end time</button>
-        </form>}
         <dl className="attendance-totals">
           {[['Registered',mine.count],['Invited',mine.invitations.length],
             ['Accepted',mine.invitations.filter(i=>i.status==='accepted').length],
             ['Pending',mine.invitations.filter(i=>i.status==='pending').length]
           ].map(([title,total])=><div key={title}><dt>{title}</dt><dd>{total}</dd></div>)}
         </dl>
-        <button className="ink-btn" aria-expanded={showPeople} onClick={()=>setShowPeople(!showPeople)}>
+        <div className="event-row">
+        <button className="ink-btn" onClick={()=>setEditing(e)}>Edit Event</button>
+        <button aria-expanded={showPeople} onClick={()=>setShowPeople(!showPeople)}>
           {showPeople?'Hide attendees':'View attendees'}
         </button>
+        </div>
       </> : Date.parse(e.start)<=Date.now() ? <strong>Live now · {mine?.registered?'Registered':'Registration closed'}</strong>
       : !user ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Sign in to register</Link> : <>
         {invite && (invite.status === 'pending' ? <div className="event-row">
@@ -239,7 +254,7 @@ export default function Events() {
       <div className="event-row"><h1>Poetry events</h1>
         {!user && <Link to="/">Back to Youth Poetry</Link>}
       </div>
-      {creating ? <CreateEvent cancel={()=>setParams({})} done={id=>{setParams({event:id});refresh();}} /> : <>
+      {creating ? <EventForm cancel={()=>setParams({})} done={id=>{setParams({event:id});refresh();}} /> : <>
         {(list.status==='error' || (user && dashboard.status==='error')) && <button onClick={refresh}>Couldn’t load events. Retry</button>}
         {list.status==='loading' && <p>Loading events…</p>}
         {list.status==='ready' && !events.length && <p>No upcoming events yet.</p>}
