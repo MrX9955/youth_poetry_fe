@@ -30,4 +30,5 @@ export const voices = [
   ["Suryakant Tripathi 'Nirala'", 'hi', 'वह तोड़ती पत्थर।\nदेखा उसे मैंने इलाहाबाद के पथ पर—\nवह तोड़ती पत्थर।'],
   ['William Shakespeare', 'en', 'So long as men can breathe or eyes can see,\nSo long lives this, and this gives life to thee.'],
   ['William Wordsworth', 'en', 'They flash upon that inward eye\nWhich is the bliss of solitude.'],
+  ['Dilbagh Musafir', 'hi', 'खुद पे कोई वश नही रहता, \n मै, मैं नही रहता, \n मेरी सारी योजनाएँ व्यर्थ हो जाती है, \n जब तेरी आवाज़ मेरी कानो में आती है |']
 ];
