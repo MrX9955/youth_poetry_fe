@@ -13,6 +13,7 @@ const when = date => new Date(date).toLocaleString(undefined, {
 const poet = u => u?.penName || [u?.firstName, u?.lastName].filter(Boolean).join(' ') || 'Youth Poetry';
 const message = e => e.response?.data?.message || 'Could not complete this action. Please try again.';
 const eventURL = id => '/events?event=' + id;
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 function useEvents(path, enabled = true) {
   const [items, setItems] = useState([]);
@@ -38,16 +39,38 @@ function useEvents(path, enabled = true) {
       document.removeEventListener('visibilitychange', load);
     };
   }, [path, enabled, refreshKey]);
-  return { items, status, refresh };
+  // Update at the exact boundary, independently of polling or a network outage.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const now = Date.now();
+    const next = items.reduce((time, e) => {
+      const start = Date.parse(e.start);
+      const boundary = start > now ? start : Date.parse(e.end);
+      return boundary > now ? Math.min(time, boundary) : time;
+    }, Infinity);
+    const update = () => setTick(n => n + 1);
+    const timer = Number.isFinite(next) && setTimeout(update, Math.min(next - now, 2147483647));
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [items, tick]);
+  const now = Date.now();
+  return { items: items.filter(e => Date.parse(e.end || e.start) > now), status, refresh };
 }
 
 export function EventBanner() {
   const { items } = useEvents('/events');
   const latest = items.reduce((a,b) => !a || b.createdAt > a.createdAt ? b : a, null);
+  if (!latest) return null;
+  const live = Date.parse(latest.start) <= Date.now();
   return <div className="event-strip" aria-live="polite">
-    {latest ? <Link to={eventURL(latest._id)}>
-      <strong>New event</strong><span>{latest.name} · {when(latest.start)}</span><b>Register →</b>
-    </Link> : <Link to="/events">Explore poetry events →</Link>}
+    <Link to={eventURL(latest._id)}>
+      <strong>{live ? 'Live now' : 'New event'}</strong>
+      <span>{latest.name} · {live ? 'Ends ' + when(latest.end) : when(latest.start)}</span>
+      <b>{live ? 'View event' : 'Register'} →</b>
+    </Link>
   </div>;
 }
 
@@ -65,7 +88,7 @@ export function EventNotifications() {
         return <Link key={e._id} className="event-note" to={eventURL(e._id)}>
           <strong>{e.name}</strong>
           <span>{e.own ? [...replies, e.count + ' registered'].join(' · ')
-            : [invite?.status === 'pending' ? 'You’re invited · Respond' : invite && 'Invitation ' + invite.status, e.registered && 'Registered'].filter(Boolean).join(' · ')}</span>
+            : [invite?.status === 'pending' && Date.parse(e.start)>Date.now() ? 'You’re invited · Respond' : invite && 'Invitation ' + invite.status, e.registered && 'Registered'].filter(Boolean).join(' · ')}</span>
         </Link>;
       })}
     </div>
@@ -88,9 +111,12 @@ function CreateEvent({ done, cancel }) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const start = new Date(data.get('start'));
+    const end = new Date(data.get('end'));
     if (!(start > new Date())) return toast.error('Select a future date and time.');
+    if (!(end > start)) return toast.error('End date and time must be after the start.');
     if (data.get('poster').size > 4194304) return toast.error('Choose a poster up to 4 MB.');
     data.set('start',start.toISOString());
+    data.set('end',end.toISOString());
     data.set('invitees',JSON.stringify(ids));
     setBusy(true);
     try {
@@ -104,7 +130,11 @@ function CreateEvent({ done, cancel }) {
     <h2>Host a gathering</h2>
     <label>Event name<input required name="name" maxLength={100} placeholder="Open mic, poetry reading or concert" /></label>
     <label>Poster · up to 4 MB<input required name="poster" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
-    <label>Date and time · {Intl.DateTimeFormat().resolvedOptions().timeZone}<input required name="start" type="datetime-local" /></label>
+    <p>Local time · {zone}</p>
+    <div className="event-dates">
+      <label>Start date and time<input required name="start" type="datetime-local" /></label>
+      <label>End date and time<input required name="end" type="datetime-local" /></label>
+    </div>
     <label>Venue and address<input required name="address" maxLength={300} placeholder="Venue, street, city" /></label>
     <label>Invite poets · {ids.length}/20<input type="search" placeholder="Search by name or pen name" value={search} onChange={e=>setSearch(e.target.value)} /></label>
     {error && <p role="alert">Couldn’t load poets. Close and reopen this form to retry.</p>}
@@ -131,6 +161,11 @@ function Gathering({event:e, mine, refresh, selected}) {
     setBusy(true);
     try {
       const {data} = await task();
+      if (data.end) {
+        toast.success('End time saved');
+        refresh();
+        return;
+      }
       setRegister(false);
       toast.success(data.registered?'Registration confirmed':'Invitation ' + data.status);
       if (data.failedEmails) toast.error('Reply saved. The organiser’s email could not be delivered.');
@@ -141,9 +176,20 @@ function Gathering({event:e, mine, refresh, selected}) {
   return <article className={'gathering' + (selected?' selected':'')}>
     <img src={e.poster} alt={e.name + ' poster'} loading="lazy" />
     <div className="event-details">
-      <time dateTime={e.start}>{when(e.start)}</time>
+      <div><time dateTime={e.start}>{when(e.start)}</time>
+        {e.end && <> – <time dateTime={e.end}>{when(e.end)}</time></>} · {zone}
+      </div>
       <h2>{e.name}</h2><p>{e.address}</p><p>Hosted by {poet(e.host)}</p>
       {mine?.own ? <>
+        {!e.end && <form className="event-form" onSubmit={ev=>{
+          ev.preventDefault();
+          const end = new Date(new FormData(ev.currentTarget).get('end'));
+          if (!(end > new Date(e.start))) return toast.error('Choose an end after the start.');
+          act(()=>API.put(url+'/end',{end:end.toISOString()}));
+        }}>
+          <label>End date and time<input required name="end" type="datetime-local" /></label>
+          <button disabled={busy}>Set end time</button>
+        </form>}
         <dl className="attendance-totals">
           {[['Registered',mine.count],['Invited',mine.invitations.length],
             ['Accepted',mine.invitations.filter(i=>i.status==='accepted').length],
@@ -153,7 +199,8 @@ function Gathering({event:e, mine, refresh, selected}) {
         <button className="ink-btn" aria-expanded={showPeople} onClick={()=>setShowPeople(!showPeople)}>
           {showPeople?'Hide attendees':'View attendees'}
         </button>
-      </> : !user ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Sign in to register</Link> : <>
+      </> : Date.parse(e.start)<=Date.now() ? <strong>Live now · {mine?.registered?'Registered':'Registration closed'}</strong>
+      : !user ? <Link className="ink-btn" to="/" onClick={()=>sessionStorage.setItem('yp_event',e._id)}>Sign in to register</Link> : <>
         {invite && (invite.status === 'pending' ? <div className="event-row">
           <button className="ink-btn" disabled={busy} onClick={()=>act(()=>API.put(url+'/respond',{status:'accepted'}))}>Accept invite</button>
           <button disabled={busy} onClick={()=>act(()=>API.put(url+'/respond',{status:'declined'}))}>Decline</button>
