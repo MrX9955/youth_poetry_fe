@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { useLocation } from 'react-router-dom';
-import Accounts from '../components/Accounts';
+import { Navigate, useLocation } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
 import { useAuth } from '../context/AuthContext';
 import { updateProfile, changePassword } from '../utils/api';
@@ -63,10 +62,11 @@ export default function ProfilePage() {
 
   const getInitial = () => (user?.penName || user?.firstName || 'U')[0].toUpperCase();
 
+  if (hash === '#accounts') return <Navigate replace to="/switch-account" />;
+
   return (
     <PageLayout title="My Profile" icon="fa-regular fa-user">
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
-        {hash === '#accounts' && <Accounts />}
 
         {/* Avatar section */}
         <motion.div

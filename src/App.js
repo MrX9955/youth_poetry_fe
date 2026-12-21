@@ -16,6 +16,8 @@ import UploadVideoPage from './pages/UploadVideoPage';
 import MyFilesPage from './pages/MyFilesPage';
 import ShortsPage from './pages/ShortsPage';
 import ProfilePage from './pages/ProfilePage';
+import PageLayout from './components/PageLayout';
+import Accounts from './components/Accounts';
 import UserProfilePage from './pages/UserProfilePage';
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
@@ -51,6 +53,7 @@ export default function App() {
         <Route path="/upload-video" element={<ProtectedRoute><UploadVideoPage /></ProtectedRoute>} />
         <Route path="/my-files" element={<ProtectedRoute><MyFilesPage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+        <Route path="/switch-account" element={<ProtectedRoute><PageLayout><Accounts /></PageLayout></ProtectedRoute>} />
         <Route path="/user/:id" element={<ProtectedRoute><UserProfilePage /></ProtectedRoute>} />
 
         {/* Catch-all */}

@@ -7,7 +7,7 @@ import Logo from '../assets/Logo.png';
 const profileLinks = [
   ['/profile', 'fa-regular fa-user', 'My Profile'],
   ['/notifications', 'fa-regular fa-bell', 'Notifications'],
-  ['/profile#accounts', 'fa-solid fa-user-group', 'Switch Account'],
+  ['/switch-account', 'fa-solid fa-user-group', 'Switch Account'],
   ['/events?create=1', 'fa-solid fa-calendar-plus', 'Create Event'],
 ];
 
