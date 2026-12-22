@@ -138,8 +138,9 @@
   align-content: center;
   background: #efe8ff;
   color: #5420ad;
+  font-family: var(--font-alike);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 400;
   width: 42px;
   height: 42px;
   flex: none;
