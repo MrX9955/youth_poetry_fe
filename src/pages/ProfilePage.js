@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Pencil, Camera } from 'lucide-react';
+import './ProfilePage.css';
 import MobileField, { useMobile } from '../components/MobileField';
 import { passwordError, passwordHint } from '../utils/password';
 import { motion } from 'framer-motion';
@@ -10,21 +12,28 @@ import { updateProfile, changePassword } from '../utils/api';
 
 export default function ProfilePage() {
   const { hash } = useLocation();
-  const { user, updateUser, logout } = useAuth();
-  const mobile = useMobile(user?.mobile);
+  const { user, logout } = useAuth();
   const [tab, setTab]             = useState('profile');
   const [loading, setLoading]     = useState(false);
   const [avatarFile, setAvatarFile] = useState(null);
-  const [avatarPreview, setAvatarPreview] = useState(user?.avatar || '');
-  const [form, setForm] = useState({
-    firstName: user?.firstName || '', middleName: user?.middleName || '',
-    lastName: user?.lastName || '', penName: user?.penName || '',
-    gender: user?.gender || '',
-  });
+  const [editing, setEditing] = useState(false);
+  const [preview, setPreview] = useState('');
+  const avatarPreview = editing && preview ? preview : user?.avatar;
+  useEffect(() => {
+    if (!avatarFile) return;
+    const url = URL.createObjectURL(avatarFile);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [avatarFile]);
+
+  function closeEditor() {
+    setEditing(false);
+    setAvatarFile(null);
+    setPreview('');
+  }
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [showPw, setShowPw] = useState({ curr: false, new: false, conf: false });
 
-  const handleChange   = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const handlePwChange = (e) => setPwForm({ ...pwForm, [e.target.name]: e.target.value });
 
   const handleAvatarChange = (e) => {
@@ -32,24 +41,6 @@ export default function ProfilePage() {
     if (!f) return;
     if (!f.type.startsWith('image/')) return toast.error('Please select an image');
     setAvatarFile(f);
-    const reader = new FileReader();
-    reader.onload = ev => setAvatarPreview(ev.target.result);
-    reader.readAsDataURL(f);
-  };
-
-  const handleProfileSave = async () => {
-    if (mobile.error) return toast.error(mobile.error);
-    setLoading(true);
-    try {
-      const fd = new FormData();
-      fd.append('mobile', mobile.number);
-      Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v); });
-      if (avatarFile) fd.append('avatar', avatarFile);
-      const { data } = await updateProfile(fd);
-      updateUser(data.user);
-      toast.success('Profile updated! ✨');
-    } catch (err) { toast.error(err.response?.data?.message || 'Update failed'); }
-    finally { setLoading(false); }
   };
 
   const handlePasswordChange = async () => {
@@ -99,10 +90,10 @@ export default function ProfilePage() {
                   : <span style={{ color: '#fff', fontSize: 32, fontWeight: 700, fontFamily: 'Cinzel, serif' }}>{getInitial()}</span>
                 }
               </div>
-              <label style={{ position: 'absolute', bottom: 0, right: 0, width: 28, height: 28, borderRadius: '50%', background: 'var(--gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '2px solid #fff', fontSize: 12, color: 'var(--deep-purple)', fontWeight: 700 }}>
-                <i className="fa-solid fa-camera"></i>
-                <input type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
-              </label>
+              {editing && tab === 'profile' && <label title="Change profile photo" style={{ position: 'absolute', bottom: 0, right: 0, width: 28, height: 28, borderRadius: '50%', background: 'var(--gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '2px solid #fff', fontSize: 12, color: 'var(--deep-purple)', fontWeight: 700 }}>
+                <Camera size={16} aria-hidden="true" />
+                <input aria-label="Change profile photo" disabled={loading} type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
+              </label>}
             </div>
           </div>
           <div style={{ position: 'relative', zIndex: 1 }}>
@@ -128,7 +119,7 @@ export default function ProfilePage() {
           <button className={`tab-btn${tab === 'profile' ? ' active' : ''}`} onClick={() => setTab('profile')}>
             <i className="fa-regular fa-id-card"></i> Profile Info
           </button>
-          <button className={`tab-btn${tab === 'password' ? ' active' : ''}`} onClick={() => setTab('password')}>
+          <button className={`tab-btn${tab === 'password' ? ' active' : ''}`} disabled={loading} onClick={() => { closeEditor(); setTab('password'); }}>
             <i className="fa-solid fa-lock"></i> Change Password
           </button>
         </div>
@@ -136,37 +127,30 @@ export default function ProfilePage() {
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
           {tab === 'profile' ? (
             <div style={{ background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--gray-100)', padding: '28px', boxShadow: 'var(--shadow-xs)' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14, marginBottom: 14 }} className="profile-three-col">
-                {[['firstName','First Name'],['middleName','Middle Name'],['lastName','Last Name']].map(([n,l]) => (
-                  <div key={n} className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label">{l}</label>
-                    <input className="form-input" name={n} value={form[n]} onChange={handleChange} />
+              {editing ? (
+                <ProfileEditor avatarFile={avatarFile} loading={loading} setLoading={setLoading} close={closeEditor} />
+              ) : (
+                <div className="profile-summary">
+                  <div className="profile-summary-top">
+                    <h2>Personal details</h2>
+                    <button className="btn btn-primary" onClick={() => setEditing(true)}>
+                      <Pencil size={16} aria-hidden="true" /> Edit Profile
+                    </button>
                   </div>
-                ))}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }} className="profile-two-col">
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Pen Name</label>
-                  <input className="form-input" name="penName" value={form.penName} onChange={handleChange} placeholder="Your poetic identity" />
+                  <dl>
+                    {[
+                      ['First Name', user.firstName], ['Middle Name', user.middleName],
+                      ['Last Name', user.lastName], ['Pen Name', user.penName],
+                      ['Mobile number', user.mobile], ['Gender', user.gender],
+                    ].map(([label,value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value || <span>Not set</span>}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <MobileField mobile={mobile} />
-                </div>
-              </div>
-              <div className="form-group">
-                <label className="form-label">Gender</label>
-                <div style={{ display: 'flex', gap: 16, marginTop: 6 }}>
-                  {['Male','Female','Other'].map(g => (
-                    <label key={g} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: 14, padding: '8px 16px', borderRadius: 8, border: `1.5px solid ${form.gender === g ? 'var(--purple)' : 'var(--gray-200)'}`, background: form.gender === g ? 'var(--purple-pale)' : 'transparent', transition: 'all 0.15s', color: form.gender === g ? 'var(--purple)' : 'var(--text-primary)', fontWeight: form.gender === g ? 600 : 400 }}>
-                      <input type="radio" name="gender" value={g} checked={form.gender === g} onChange={handleChange} style={{ accentColor: 'var(--purple)' }} />
-                      {g}
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <motion.button className="btn btn-primary" onClick={handleProfileSave} disabled={loading} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                {loading ? <><i className="fa-solid fa-spinner fa-spin"></i> Saving...</> : <><i className="fa-regular fa-floppy-disk"></i> Save Changes</>}
-              </motion.button>
+              )}
             </div>
           ) : (
             <div style={{ background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--gray-100)', padding: '28px', boxShadow: 'var(--shadow-xs)' }}>
@@ -210,5 +194,71 @@ export default function ProfilePage() {
         </button>
       </div>
     </PageLayout>
+  );
+}
+
+function ProfileEditor({ avatarFile, loading, setLoading, close }) {
+  const { user, updateUser } = useAuth();
+  const mobile = useMobile(user?.mobile);
+  const [form, setForm] = useState({
+    firstName: user?.firstName || '', middleName: user?.middleName || '',
+    lastName: user?.lastName || '', penName: user?.penName || '',
+    gender: user?.gender || '',
+  });
+  const handleChange   = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleProfileSave = async () => {
+    if (!form.firstName.trim() || !form.lastName.trim()) return toast.error('First and last name are required');
+    if (mobile.error) return toast.error(mobile.error);
+    setLoading(true);
+    try {
+      const fd = new FormData();
+      fd.append('mobile', mobile.number);
+      Object.entries(form).forEach(([k, v]) => { if (v || k === 'middleName') fd.append(k, v.trim()); });
+      if (avatarFile) fd.append('avatar', avatarFile);
+      const { data } = await updateProfile(fd);
+      updateUser(data.user);
+      close();
+      toast.success('Profile updated! ✨');
+    } catch (err) { toast.error(err.response?.data?.message || 'Update failed'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <fieldset className="profile-editor" disabled={loading}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14, marginBottom: 14 }} className="profile-three-col">
+        {[['firstName','First Name'],['middleName','Middle Name'],['lastName','Last Name']].map(([n,l]) => (
+          <div key={n} className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label">{l}</label>
+            <input className="form-input" name={n} value={form[n]} onChange={handleChange} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }} className="profile-two-col">
+        <div className="form-group" style={{ marginBottom: 0 }}>
+          <label className="form-label">Pen Name</label>
+          <input className="form-input" name="penName" value={form.penName} onChange={handleChange} placeholder="Your poetic identity" />
+        </div>
+        <div className="form-group" style={{ marginBottom: 0 }}>
+          <MobileField mobile={mobile} />
+        </div>
+      </div>
+      <div className="form-group">
+        <label className="form-label">Gender</label>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
+          {['Male','Female','Other'].map(g => (
+            <label key={g} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: 14, padding: '8px 16px', borderRadius: 8, border: `1.5px solid ${form.gender === g ? 'var(--purple)' : 'var(--gray-200)'}`, background: form.gender === g ? 'var(--purple-pale)' : 'transparent', transition: 'all 0.15s', color: form.gender === g ? 'var(--purple)' : 'var(--text-primary)', fontWeight: form.gender === g ? 600 : 400 }}>
+              <input type="radio" name="gender" value={g} checked={form.gender === g} onChange={handleChange} style={{ accentColor: 'var(--purple)' }} />
+              {g}
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="profile-editor-actions">
+        <motion.button className="btn btn-primary" onClick={handleProfileSave} disabled={loading} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+          {loading ? <><i className="fa-solid fa-spinner fa-spin"></i> Saving...</> : <><i className="fa-regular fa-floppy-disk"></i> Save Changes</>}
+        </motion.button>
+        <button className="btn btn-ghost" onClick={close}>Cancel</button>
+      </div>
+    </fieldset>
   );
 }
