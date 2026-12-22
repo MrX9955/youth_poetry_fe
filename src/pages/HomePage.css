@@ -70,7 +70,7 @@
   margin-bottom: 16px;
 }
 .reading .read-toggle { align-self: flex-start; }
-.reading-top, .reading-byline, .reading-pager {
+.reading-top, .reading-byline {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -83,18 +83,24 @@
   text-transform: uppercase;
   letter-spacing: .14em;
 }
-.reading-pager button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  border-radius: 50%;
-  background: #ffffff12;
-  border: 1px solid #ffffff42;
-  color: white;
-  font-size: 21px;
+.reading {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
 }
-.reading-pager button:hover:not(:disabled) { background: #ffffff30; }
-.reading-pager button:disabled { opacity: .4; cursor: default; }
+.reading:active { cursor: grabbing; }
+@media (prefers-reduced-motion: no-preference) {
+  .reading > div[aria-live] {
+    transform: translateX(var(--drag, 0px));
+    transition: transform .12s ease-out;
+  }
+  .reading article { animation: reading-enter .22s ease-out; }
+}
+@keyframes reading-enter {
+  from { opacity: .4; transform: translateX(var(--entry, 0px)); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .reading article h2 { font: 600 clamp(25px, 4vw, 34px)/1.25 Georgia, serif; margin: 16px 0; }
 .reading .verse {
   white-space: pre-wrap;
