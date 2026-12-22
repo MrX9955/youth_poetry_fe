@@ -2,21 +2,65 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../utils/api';
 
+function warmImages(posts) {
+  for (const post of posts) {
+    if (post.type === 'image' && post.fileUrl) {
+      const image = new Image();
+      image.src = post.fileUrl;
+      image.decode?.().catch(()=>{});
+    }
+  }
+}
+
 export default function Reading() {
   const [posts,setPosts] = useState([]);
   const [index,setIndex] = useState(0);
   const [state,setState] = useState('waiting');
   const panel = useRef(null);
   const pending = useRef(false);
+  const upcoming = useRef([]);
+  const confirmations = useRef([]);
+  const generation = useRef(0);
   const gesture = useRef(null);
   const dragged = useRef(false);
 
   const loadNext = useCallback(async () => {
     if (pending.current) return;
     pending.current = true;
-    setState('loading');
     try {
-      const {data:{post}} = await API.post('/posts/reading/next');
+      const queue = confirmations.current;
+      // Resume on the first refill instead of waiting for every queued write.
+      while (!upcoming.current.length && queue.length) {
+        setState('loading');
+        await queue[0];
+      }
+      const cached = upcoming.current.shift();
+      const turn = ++generation.current;
+      let post = cached;
+      if (cached) {
+        // Render immediately. Serialize writes so rapid swipes stay in order.
+        const token = localStorage.getItem('yp_token');
+        const previous = queue[queue.length - 1] || Promise.resolve();
+        const confirmation = previous.then(async ()=>{
+          if (localStorage.getItem('yp_token') !== token) return;
+          const {data} = await API.post('/posts/reading/next',{
+            expected: cached._id, preview: true,
+          },{timeout:6000});
+          // A fast reader may have already swiped past part of this window.
+          const consumed = generation.current - turn;
+          const remaining = (data.upcoming || []).slice(consumed);
+          const known = new Set(upcoming.current.map(p=>p._id));
+          upcoming.current = remaining;
+          warmImages(remaining.filter(p=>!known.has(p._id)));
+        }).catch(()=>{ upcoming.current = []; }).finally(()=>{ queue.shift(); });
+        queue.push(confirmation);
+      } else {
+        setState('loading');
+        const {data} = await API.post('/posts/reading/next',{preview:true});
+        post = data.post;
+        upcoming.current = data.upcoming || [];
+        warmImages(upcoming.current);
+      }
       if (!post) {
         setPosts([]);
         setIndex(0);
@@ -56,7 +100,7 @@ export default function Reading() {
   const loading = state === 'loading' || state === 'waiting';
   function move(step) {
     if (loading || !post || index + step < 0) return;
-    panel.current.style.setProperty('--entry',step > 0 ? '24px' : '-24px');
+    panel.current.style.setProperty('--entry',step > 0 ? '16px' : '-16px');
     if (index + step < posts.length) setIndex(index + step);
     else loadNext();
   }
@@ -64,7 +108,7 @@ export default function Reading() {
   function startSwipe(e) {
     dragged.current = false;
     if (!e.isPrimary || e.button !== 0 || loading || !post) return;
-    gesture.current = {id:e.pointerId, x:e.clientX, y:e.clientY};
+    gesture.current = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp};
     e.target.setPointerCapture(e.pointerId);
   }
 
@@ -75,11 +119,12 @@ export default function Reading() {
     const dy = e.clientY - start.y;
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
       dragged.current = true;
-      panel.current.style.setProperty('--drag',Math.max(-40,Math.min(40,dx/3))+'px');
+      panel.current.style.setProperty('--drag',Math.max(-64,Math.min(64,dx*.7))+'px');
     }
     if (e.type === 'pointerup') {
       resetSwipe();
-      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)*1.4) move(dx < 0 ? 1 : -1);
+      const threshold = e.timeStamp - start.time < 180 ? 24 : 40;
+      if (Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy)*1.4) move(dx < 0 ? 1 : -1);
     }
   }
 

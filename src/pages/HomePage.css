@@ -93,12 +93,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .reading > div[aria-live] {
     transform: translateX(var(--drag, 0px));
-    transition: transform .12s ease-out;
+    transition: transform .09s ease-out;
   }
-  .reading article { animation: reading-enter .22s ease-out; }
+  .reading:active > div[aria-live] { transition: none; }
+  .reading article { animation: reading-enter .12s ease-out; }
 }
 @keyframes reading-enter {
-  from { opacity: .4; transform: translateX(var(--entry, 0px)); }
+  from { opacity: .8; transform: translateX(var(--entry, 0px)); }
   to { opacity: 1; transform: translateX(0); }
 }
 .reading article h2 { font: 600 clamp(25px, 4vw, 34px)/1.25 Georgia, serif; margin: 16px 0; }
