@@ -62,6 +62,13 @@
 }
 .reading article .reading-byline { margin-top: auto; }
 .reading .verse { padding-bottom: 14px; }
+.reading .reading-image {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  margin-bottom: 16px;
+}
 .reading .read-toggle { align-self: flex-start; }
 .reading-top, .reading-byline, .reading-pager {
   display: flex;

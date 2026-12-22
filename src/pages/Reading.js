@@ -1,53 +1,85 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { getAllPosts } from '../utils/api';
+import API from '../utils/api';
 
 export default function Reading() {
   const [posts,setPosts] = useState([]);
   const [index,setIndex] = useState(0);
-  const [page,setPage] = useState(1);
-  const [state,setState] = useState('loading');
-  const [retry,setRetry] = useState(0);
-  useEffect(()=>{
-    let active = true;
+  const [state,setState] = useState('waiting');
+  const panel = useRef(null);
+  const pending = useRef(false);
+
+  const loadNext = useCallback(async () => {
+    if (pending.current) return;
+    pending.current = true;
     setState('loading');
-    getAllPosts({type:'text',limit:5,page}).then(({data})=>{
-      if (!active) return;
-      setPosts(old=>[...new Map([...old,...data.posts].map(p=>[p._id,p])).values()]);
-      setState(page*5<data.total?'more':'end');
-    }).catch(()=>{if(active)setState('error');});
-    return ()=>{active=false;};
-  },[page,retry]);
+    try {
+      const {data:{post}} = await API.post('/posts/reading/next');
+      if (!post) {
+        setPosts([]);
+        setIndex(0);
+      } else {
+        const history = [...posts.filter(p=>p._id!==post._id).slice(-19),post];
+        setPosts(history);
+        setIndex(history.length-1);
+      }
+      setState(post ? 'ready' : 'empty');
+    } catch {
+      setState('error');
+    } finally {
+      pending.current = false;
+    }
+  },[posts]);
+
+  // Don't advance a reader's position in a background tab or below the fold.
+  useEffect(()=>{
+    if (state !== 'waiting') return;
+    let visible = false;
+    function start() {
+      if (visible && !document.hidden) loadNext();
+    }
+    const observer = new IntersectionObserver(([entry])=>{
+      visible = entry.isIntersecting;
+      start();
+    });
+    observer.observe(panel.current);
+    document.addEventListener('visibilitychange',start);
+    return ()=>{
+      observer.disconnect();
+      document.removeEventListener('visibilitychange',start);
+    };
+  },[state,loadNext]);
+
   const post = posts[index];
-  function move(step) {
-    const next = index + step;
-    if (next === posts.length && state === 'more') setPage(p=>p+1);
-    setIndex(next);
-  }
-  return <section className="reading" id="reading" tabIndex={-1}>
+  const loading = state === 'loading' || state === 'waiting';
+  return <section ref={panel} className="reading" id="reading" tabIndex={-1}>
     <div className="reading-top">
       <h1>Latest writing</h1>
-      {(posts.length > 1 || state === 'more') && <div className="reading-pager">
-        <button aria-label="Newer writing" disabled={!index} onClick={()=>move(-1)}>←</button>
-        <button aria-label="Older writing" disabled={index >= posts.length-1 && state !== 'more'} onClick={()=>move(1)}>→</button>
+      {post && <div className="reading-pager">
+        <button aria-label="Previous post" disabled={!index || loading} onClick={()=>setIndex(index-1)}>←</button>
+        <button aria-label="Next post" disabled={loading}
+          onClick={()=>index+1 < posts.length ? setIndex(index+1) : loadNext()}>→</button>
       </div>}
     </div>
-    <div aria-live="polite">
+    <div aria-live="polite" aria-busy={loading}>
       {post && <Piece key={post._id} post={post} />}
-      {!post && state==='loading' && <p className="reading-status">Loading writing…</p>}
-      {!post && state==='end' && <p className="reading-status">{posts.length ? 'You’ve reached the end.' : 'Share the first piece with your community.'}</p>}
-      {state==='error' && <button className="read-toggle" onClick={()=>setRetry(n=>n+1)}>Retry loading writing</button>}
+      {!post && loading && <p className="reading-status">Loading writing…</p>}
+      {state==='empty' && <p className="reading-status">Share the first piece with your community.</p>}
+      {state==='error' && <button className="read-toggle" onClick={loadNext}>Retry loading writing</button>}
     </div>
   </section>;
 }
-
 function Piece({post}) {
   const [expanded,setExpanded] = useState(false);
   const text = post.content || '';
   const excerpt = text.slice(0,320).split('\n').slice(0,6).join('\n');
   return <article>
     <h2>{post.title || post.tags?.[0] || 'Untitled'}</h2>
-    <div className="verse">{expanded ? text : excerpt + (excerpt.length < text.length ? '…' : '')}</div>
+    {post.type === 'image' && <a href={post.fileUrl} target="_blank" rel="noreferrer">
+      <img className="reading-image" src={post.fileUrl} alt={post.title || 'Image post'} />
+    </a>}
+    {post.type === 'pdf' && <a className="read-toggle" href={post.fileUrl} target="_blank" rel="noreferrer">Read PDF ↗</a>}
+    {text && <div className="verse">{expanded ? text : excerpt + (excerpt.length < text.length ? '…' : '')}</div>}
     {excerpt.length < text.length && <button className="read-toggle" aria-expanded={expanded}
       onClick={()=>setExpanded(!expanded)}>{expanded ? 'Show less' : 'Continue reading'}</button>}
     <div className="reading-byline">
