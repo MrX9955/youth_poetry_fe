@@ -1,8 +1,11 @@
-export const passwordHint = 'Use exactly 8 characters with uppercase and lowercase letters, a digit (0–9) and a special character. Avoid adjacent repeated or consecutive digits like 11, 12 or 21.';
+export const passwordHint = 'Use at least 8 characters with uppercase and lowercase letters, a digit (0–9) and a special character. Avoid adjacent repeated or consecutive digits like 11, 12 or 21.';
 
 export function passwordError(value) {
-  if (typeof value !== 'string' || Array.from(value).length !== 8) {
-    return 'Use exactly 8 characters.';
+  if (typeof value !== 'string' || Array.from(value).length < 8) {
+    return 'Use at least 8 characters.';
+  }
+  if (new TextEncoder().encode(value).length > 72) {
+    return 'Password exceeds 72 bytes. Shorten it or use fewer multi-byte characters.';
   }
   if (!/\p{Lu}/u.test(value) || !/\p{Ll}/u.test(value) || !/\d/.test(value) || !/[\p{P}\p{S}]/u.test(value)) {
     return 'Include an uppercase letter, a lowercase letter, a digit (0–9) and a special character.';
