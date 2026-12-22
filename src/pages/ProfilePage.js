@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import MobileField, { useMobile } from '../components/MobileField';
 import { passwordError, passwordHint } from '../utils/password';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -10,6 +11,7 @@ import { updateProfile, changePassword } from '../utils/api';
 export default function ProfilePage() {
   const { hash } = useLocation();
   const { user, updateUser, logout } = useAuth();
+  const mobile = useMobile(user?.mobile);
   const [tab, setTab]             = useState('profile');
   const [loading, setLoading]     = useState(false);
   const [avatarFile, setAvatarFile] = useState(null);
@@ -17,7 +19,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState({
     firstName: user?.firstName || '', middleName: user?.middleName || '',
     lastName: user?.lastName || '', penName: user?.penName || '',
-    mobile: user?.mobile || '', gender: user?.gender || '',
+    gender: user?.gender || '',
   });
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [showPw, setShowPw] = useState({ curr: false, new: false, conf: false });
@@ -36,9 +38,11 @@ export default function ProfilePage() {
   };
 
   const handleProfileSave = async () => {
+    if (mobile.error) return toast.error(mobile.error);
     setLoading(true);
     try {
       const fd = new FormData();
+      fd.append('mobile', mobile.number);
       Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v); });
       if (avatarFile) fd.append('avatar', avatarFile);
       const { data } = await updateProfile(fd);
@@ -146,8 +150,7 @@ export default function ProfilePage() {
                   <input className="form-input" name="penName" value={form.penName} onChange={handleChange} placeholder="Your poetic identity" />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Mobile</label>
-                  <input className="form-input" name="mobile" value={form.mobile} onChange={handleChange} placeholder="+91 XXXXXXXXXX" />
+                  <MobileField mobile={mobile} />
                 </div>
               </div>
               <div className="form-group">

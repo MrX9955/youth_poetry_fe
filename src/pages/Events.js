@@ -5,6 +5,7 @@ import API, { getUsers, getFollowing } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import PageLayout from '../components/PageLayout';
 import Attendance from './Attendance';
+import MobileField, { useMobile } from '../components/MobileField';
 import './Events.css';
 
 const when = date => new Date(date).toLocaleString(undefined, {
@@ -173,6 +174,7 @@ function EventForm({ event, done, cancel }) {
 
 function Gathering({event:e, mine, refresh, selected, registrationOnly}) {
   const {user} = useAuth();
+  const mobile = useMobile(user?.mobile);
   const [register,setRegister] = useState(false);
   const [showPeople,setShowPeople] = useState(false);
   const [editing,setEditing] = useState(null);
@@ -224,10 +226,12 @@ function Gathering({event:e, mine, refresh, selected, registrationOnly}) {
           <form className="event-form" onSubmit={ev=>{
             ev.preventDefault();
             const data = Object.fromEntries(new FormData(ev.currentTarget));
+            if (!mobile.number) return toast.error(mobile.error || 'Enter a mobile number.');
+            data.mobile = mobile.number;
             act(()=>API.post(url+'/register',data));
           }}>
             <label>Your name<input name="name" required defaultValue={poet(user)} maxLength={100} /></label>
-            <label>Mobile number<input type="tel" name="mobile" required defaultValue={user.mobile || ''} /></label>
+            <MobileField mobile={mobile} required />
             <label>Registered email<input readOnly value={user.email} /></label>
             <p>These details will be shared with the organiser.</p>
             <div className="event-row">

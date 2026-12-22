@@ -1,0 +1,31 @@
+.mobile-field {
+  --phone-border: #d6c9e2;
+  --phone-bg: white;
+  color: #2d1447;
+  min-width: 0;
+  font-size: 14px;
+}
+.mobile-field.mobile-dark {
+  --phone-border: #ffffff40;
+  --phone-bg: #ffffff14;
+  color: #fff;
+  font-size: 13px;
+}
+.mobile-field label { display:block; font-weight:600; margin-bottom:6px; }
+.mobile-dark label { font-size:12px; color:#ffffffbc; }
+.mobile-controls { display:grid; grid-template-columns:auto minmax(0,1fr); gap:7px; }
+.mobile-code, .mobile-controls input {
+  background:var(--phone-bg);
+  color:inherit;
+  border:1px solid var(--phone-border);
+  border-radius:9px;
+  padding:11px 10px;
+  font:inherit;
+  min-width:0;
+}
+.mobile-code { position:relative; display:flex; align-items:center; white-space:nowrap; font-size:13px; }
+.mobile-code select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.mobile-code:focus-within, .mobile-controls input:focus { outline:2px solid #a581e9; outline-offset:1px; }
+.mobile-field [aria-live]:not(:empty) { display:block; margin-top:5px; font-size:12px; color:#b42337; }
+.mobile-dark [aria-live]:not(:empty) { color:#ffbfc4; }
+.mobile-dark input::placeholder { color:#ffffffaa; }

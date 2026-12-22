@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import MobileField, { useMobile } from '../components/MobileField';
 import { passwordError, passwordHint } from '../utils/password';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -21,10 +22,11 @@ export default function SignupPage() {
   const otpInputs = useRef([]);
   const [form, setForm] = useState({
     firstName:'', middleName:'', lastName:'',
-    gender:'', mobile:'', email:'', penName:'',
+    gender:'', email:'', penName:'',
     password:'', confirmPassword:'',
   });
   const [showPw, setShowPw] = useState(false);
+  const mobile = useMobile();
 
   const handleGoogleSignup = async (credentialResponse) => {
     setLoading(true);
@@ -87,7 +89,8 @@ export default function SignupPage() {
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const validateStep1 = () => {
-    if (!form.firstName || !form.lastName) return toast.error('First and last name are required') || false;
+    if (mobile.error) { toast.error(mobile.error); return false; }
+    if (!form.firstName || !form.lastName) { toast.error('First and last name are required'); return false; }
     return true;
   };
 
@@ -106,7 +109,7 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const { confirmPassword, ...rest } = form;
-      const { data } = await registerUser(rest);
+      const { data } = await registerUser({ ...rest, mobile: mobile.number });
       login(data.user, data.token);
       toast.success('Welcome to Youth Poetry! 🪶');
       navigate(afterLogin());
@@ -298,15 +301,14 @@ export default function SignupPage() {
                         ))}
                       </div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }} className="signup-two-col">
-                      {[['mobile','Mobile','tel'],['email','Email *','email']].map(([n,l,t]) => (
-                        <div key={n}>
-                          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: 5 }}>{l}</label>
-                          <input name={n} type={t} value={form[n]} onChange={handle}
+                    <div style={{ display: 'grid', gap: 12, marginBottom: 14 }}>
+                      <MobileField mobile={mobile} dark />
+                        <div>
+                          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: 5 }}>Email *</label>
+                          <input name="email" type="email" value={form.email} onChange={handle}
                             style={{ width: '100%', background: 'rgba(255,255,255,0.08)', border: '1.5px solid rgba(255,255,255,0.14)', borderRadius: 8, padding: '9px 12px', color: '#fff', fontSize: 13, outline: 'none' }}
                           />
                         </div>
-                      ))}
                     </div>
                     <div style={{ marginBottom: 4 }}>
                       <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: 5 }}>Pen Name</label>

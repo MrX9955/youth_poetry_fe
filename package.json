@@ -6,6 +6,7 @@
     "@react-oauth/google": "^0.12.1",
     "axios": "^1.6.2",
     "framer-motion": "^10.16.16",
+    "libphonenumber-js": "^1.13.19",
     "lucide-react": "^0.303.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
