@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { passwordError, passwordHint } from '../utils/password';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -50,7 +51,8 @@ export default function ProfilePage() {
   const handlePasswordChange = async () => {
     if (!pwForm.newPassword) return toast.error('Enter new password');
     if (pwForm.newPassword !== pwForm.confirmPassword) return toast.error('Passwords do not match');
-    if (pwForm.newPassword.length < 6) return toast.error('Minimum 6 characters');
+    const error = passwordError(pwForm.newPassword);
+    if (error) return toast.error(error);
     setLoading(true);
     try {
       await changePassword({ currentPassword: pwForm.currentPassword, newPassword: pwForm.newPassword });
@@ -191,6 +193,7 @@ export default function ProfilePage() {
                       </div>
                     </div>
                   ))}
+                  <p style={{ fontSize: 13, marginBottom: 16 }}>{passwordHint}</p>
                   <motion.button className="btn btn-primary" onClick={handlePasswordChange} disabled={loading} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
                     {loading ? <><i className="fa-solid fa-spinner fa-spin"></i> Updating...</> : <><i className="fa-solid fa-lock"></i> Update Password</>}
                   </motion.button>

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { passwordError, passwordHint } from '../utils/password';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
@@ -91,9 +92,11 @@ export default function SignupPage() {
   };
 
   const validateStep2 = () => {
-    if (!form.password) return toast.error('Password is required') || false;
-    if (form.password.length < 6) return toast.error('Password must be at least 6 characters') || false;
-    if (form.password !== form.confirmPassword) return toast.error('Passwords do not match') || false;
+    const error = passwordError(form.password) || (form.password !== form.confirmPassword && 'Passwords do not match');
+    if (error) {
+      toast.error(error);
+      return false;
+    }
     return true;
   };
 
@@ -334,7 +337,7 @@ export default function SignupPage() {
                     ))}
                     <div style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
                       <i className="fa-solid fa-circle-info" style={{ marginRight: 6, color: '#c9a84c' }}></i>
-                      Password must be at least 6 characters long.
+                      {passwordHint}
                     </div>
                   </>
                 )}

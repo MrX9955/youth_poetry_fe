@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { passwordError, passwordHint } from '../utils/password';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -113,7 +114,8 @@ export function ResetPasswordPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (form.password !== form.confirm) return toast.error('Passwords do not match');
-    if (form.password.length < 6)       return toast.error('Minimum 6 characters');
+    const error = passwordError(form.password);
+    if (error) return toast.error(error);
     setLoading(true);
     try {
       await resetPassword(token, form.password);
@@ -148,6 +150,7 @@ export function ResetPasswordPage() {
             </div>
           </div>
         ))}
+        <p style={{ fontSize: 13, lineHeight: 1.5, color: '#eee7ff', marginBottom: 16 }}>{passwordHint}</p>
         <button type="submit" disabled={loading}
           style={{ width: '100%', background: 'linear-gradient(135deg, #c9a84c, #e8c96d)', border: 'none', borderRadius: 10, padding: '12px', color: '#1a0550', fontWeight: 700, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1 }}>
           {loading ? <><i className="fa-solid fa-spinner fa-spin"></i> Saving...</> : <><i className="fa-solid fa-lock"></i> Set New Password</>}
