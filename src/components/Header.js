@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useNavigate, Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Feather, FileText, Image, Video, CalendarDays, FolderOpen, Clapperboard } from 'lucide-react';
@@ -29,6 +29,29 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const trigger = useRef(null);
+  const header = useRef(null);
+  useLayoutEffect(() => {
+    const bar = header.current;
+    const brand = bar.firstElementChild;
+    const controls = bar.querySelector('.yp-actions') || bar.querySelector('.yp-header-right');
+    const root = document.documentElement;
+    // Center notifications in the gap, or below the entire bar on narrow screens.
+    function positionToasts() {
+      const left = brand.getBoundingClientRect().right + 16;
+      const right = controls.getBoundingClientRect().left - 16;
+      const fits = right - left >= 260;
+      root.style.setProperty('--toast-left', (fits ? left : 12) + 'px');
+      root.style.setProperty('--toast-right', (fits ? root.clientWidth - right : 12) + 'px');
+      root.style.setProperty('--toast-top', (fits ? (bar.offsetHeight - 44) / 2 : bar.offsetHeight + 10) + 'px');
+    }
+    const observer = new ResizeObserver(positionToasts);
+    [bar, brand, controls].forEach(element => observer.observe(element));
+    positionToasts();
+    return () => {
+      observer.disconnect();
+      ['--toast-left', '--toast-right', '--toast-top'].forEach(key => root.style.removeProperty(key));
+    };
+  }, [user]);
   useEffect(() => {
     setDropdownOpen(false);
     if (!location.hash) {
@@ -63,7 +86,7 @@ export default function Header() {
   const getInitial = () => (user?.penName || user?.firstName || 'U')[0].toUpperCase();
 
   return (
-    <header className={`yp-header${scrolled ? ' scrolled' : ''}`}>
+    <header ref={header} className={`yp-header${scrolled ? ' scrolled' : ''}`}>
 
         <Link to={user ? '/home' : '/'} style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           <motion.img

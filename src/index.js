@@ -13,7 +13,12 @@ root.render(
       <AuthProvider>
         <App />
         <Toaster
-          position="top-right"
+          position="top-center"
+          containerStyle={{
+            left: 'var(--toast-left, 12px)',
+            right: 'var(--toast-right, 12px)',
+            top: 'var(--toast-top, 76px)',
+          }}
           toastOptions={{
             duration: 3500,
             style: {
@@ -23,6 +28,8 @@ root.render(
               border: '1px solid #5b21b6',
               fontFamily: 'Inter, sans-serif',
               fontSize: '14px',
+              maxWidth: 'min(350px, 100%)',
+              overflowWrap: 'anywhere',
             },
             success: { iconTheme: { primary: '#c9a84c', secondary: '#1a1a2e' } },
             error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
