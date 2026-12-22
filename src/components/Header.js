@@ -1,8 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Feather, FileText, Image, Video, CalendarDays, FolderOpen, Clapperboard } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../assets/Logo.png';
+
+const tools = [
+  ['/write-text', Feather, 'Write'],
+  ['/upload-pdf', FileText, 'PDF'],
+  ['/upload-image', Image, 'Image'],
+  ['/upload-video', Video, 'Video'],
+  ['/events', CalendarDays, 'Events'],
+  ['/my-files', FolderOpen, 'Files'],
+  ['/shorts', Clapperboard, 'Shorts'],
+];
 
 const profileLinks = [
   ['/profile', 'fa-regular fa-user', 'My Profile'],
@@ -74,18 +85,10 @@ export default function Header() {
         </Link>
       {user && (
         <nav className="yp-actions" aria-label="Poetry tools">
-          {[
-              { path: '/write-text',   icon: 'fa-solid fa-pen-nib',       label: 'Write' },
-              { path: '/upload-pdf',   icon: 'fa-regular fa-file-pdf',    label: 'PDF' },
-              { path: '/upload-image', icon: 'fa-regular fa-image',       label: 'Image' },
-              { path: '/upload-video', icon: 'fa-solid fa-film',          label: 'Video' },
-              { path: '/events', icon: 'fa-regular fa-calendar', label: 'Events' },
-              { path: '/my-files',     icon: 'fa-regular fa-folder-open', label: 'Files' },
-              { path: '/shorts',       icon: 'fa-solid fa-play',          label: 'Shorts' },
-          ].map(item => (
-            <NavLink key={item.path} to={item.path}>
-              <i aria-hidden="true" className={item.icon} />
-              {item.label}
+          {tools.map(([path, Icon, label]) => (
+            <NavLink key={path} to={path}>
+              <Icon aria-hidden="true" size={19} strokeWidth={1.75} />
+              {label}
             </NavLink>
           ))}
         </nav>
