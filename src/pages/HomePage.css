@@ -163,6 +163,13 @@
 .poet-row + .poet-row { border-top: 1px solid #f2eff6; }
 .poetry-home .poet-name { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .poetry-home .poet-row .poet-name { font-size: 14px; color: #34234c; }
+.poetry-home .poet-name,
+.poetry-home .reading-byline a,
+.poetry-home .conversations h2,
+.poetry-home .suggestions h2 {
+  font-family: var(--font-alike);
+  font-weight: 400;
+}
 .poet-row i { margin-left: auto; }
 .poet-row button { flex: none; padding: 0 12px; border-radius: 12px; background: #f3edff; }
 .poet-row button:hover { color: white; background: #5923bb; }

@@ -6,8 +6,16 @@
 /* ===== GOOGLE FONTS FALLBACK IMPORT ===== */
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
 
+@font-face {
+  font-family: Alike;
+  src: url('./assets/fonts/alike-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* ===== CSS CUSTOM PROPERTIES ===== */
 :root {
+  --font-alike: Alike, Georgia, serif;
   /* Brand Colors */
   --cream: #fdf9f3;
   --cream-dark: #f4ead6;
@@ -2082,12 +2090,12 @@ ul, ol { list-style: none; }
 .yp-actions { display:flex; margin-left:auto; margin-right:20px; gap:3px; }
 .yp-actions a {
   display:flex; align-items:center; justify-content:center; gap:7px;
-  min-height:44px; padding:0 11px; font:500 14px/1.2 Inter, system-ui, sans-serif;
+  min-height:44px; padding:0 11px; font:400 14px/1.2 var(--font-alike);
   border-radius:12px; color:#392e48; text-decoration:none;
   transition:background-color .15s, color .15s;
 }
 .yp-actions svg { color:#7141a4; flex:none; }
-.yp-actions a:first-child { background:#f0e8fb; color:#562294; font-weight:600; }
+.yp-actions a:first-child { background:#f0e8fb; color:#562294; }
 .yp-actions a:hover { background:#eee6f7; color:#5420ad; }
 .yp-actions a.active { background:#5b259e; color:white; }
 .yp-actions a.active svg { color:inherit; }

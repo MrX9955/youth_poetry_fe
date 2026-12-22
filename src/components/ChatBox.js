@@ -196,8 +196,8 @@ const S = {
   },
   headerLeft: { display: 'flex', alignItems: 'center', gap: 10 },
   hdrAvatar: { width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 },
-  hdrName:   { fontSize: 13, fontWeight: 700, color: '#fff' },
-  hdrPen:    { fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 1 },
+  hdrName:   { fontFamily: 'var(--font-alike)', fontSize: 13, fontWeight: 400, color: '#fff' },
+  hdrPen:    { fontFamily: 'var(--font-alike)', fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 1 },
   closeBtn: {
     width: 28, height: 28, borderRadius: '50%',
     background: 'rgba(255,255,255,0.15)', border: 'none',
