@@ -43,6 +43,7 @@
   padding: 24px 0;
 }
 .poetry-home .reading {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -90,6 +91,27 @@
   overflow: hidden;
 }
 .reading:active { cursor: grabbing; }
+.reading .reading-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 2vw, 32px);
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ff4747;
+  cursor: pointer;
+}
+.reading-arrow.previous { left: 0; }
+.reading-arrow.next { right: 0; }
+.reading-arrow svg { pointer-events: none; }
+.reading .reading-arrow:disabled { opacity: .45; cursor: default; }
+.reading-arrow:hover:not(:disabled) { color: #ff8686; }
+.reading-arrow:focus-visible { outline: 2px solid white; outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) {
   .reading > div[aria-live] {
     transform: translateX(var(--drag, 0px));

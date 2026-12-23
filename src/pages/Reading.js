@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import API from '../utils/api';
 
 function warmImages(posts) {
@@ -154,6 +155,16 @@ export default function Reading() {
     <div className="reading-top">
       <h1>Latest writing</h1>
     </div>
+    {post && <>
+      <button type="button" className="reading-arrow previous" aria-label="Previous post"
+        disabled={loading || index === 0} onClick={()=>move(-1)}>
+        <ChevronLeft aria-hidden="true" size={22} strokeWidth={3.5} />
+      </button>
+      <button type="button" className="reading-arrow next" aria-label="Next post"
+        disabled={loading} onClick={()=>move(1)}>
+        <ChevronRight aria-hidden="true" size={22} strokeWidth={3.5} />
+      </button>
+    </>}
     <div aria-live="polite" aria-busy={loading}>
       {post && <Piece key={post._id} post={post} />}
       {!post && loading && <p className="reading-status">Loading writing…</p>}
