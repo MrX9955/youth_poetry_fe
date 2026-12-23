@@ -166,8 +166,7 @@
 .poetry-home .poet-row .poet-name { font-size: 14px; color: #34234c; }
 .poetry-home .poet-name,
 .poetry-home .reading-byline a,
-.poetry-home .conversations h2,
-.poetry-home .suggestions h2 {
+.poetry-home .poetry-panel > h2 {
   font-family: var(--font-alike);
   font-weight: 400;
 }
