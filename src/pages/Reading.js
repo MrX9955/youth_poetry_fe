@@ -17,6 +17,9 @@ export default function Reading() {
   const [posts,setPosts] = useState([]);
   const [index,setIndex] = useState(0);
   const [state,setState] = useState('waiting');
+  const [reverseError,setReverseError] = useState(false);
+  const previousBatch = useRef(null);
+  const forwardPages = useRef([]);
   const panel = useRef(null);
   const pending = useRef(false);
   const upcoming = useRef([]);
@@ -29,6 +32,19 @@ export default function Reading() {
     if (pending.current) return;
     pending.current = true;
     try {
+      // Keep only IDs outside the 20-post window and restore in reading order.
+      while (forwardPages.current.length) {
+        setState('loading');
+        const ids = forwardPages.current[forwardPages.current.length - 1];
+        const {data} = await API.get('/posts/reading/history',{params:{ids:ids.join(',')}});
+        forwardPages.current.pop();
+        if (!data.posts.length) continue;
+        const restored = [...posts, ...data.posts].slice(-20);
+        setPosts(restored);
+        setIndex(restored.length - data.posts.length);
+        setState('ready');
+        return;
+      }
       const queue = confirmations.current;
       // Resume on the first refill instead of waiting for every queued write.
       while (!upcoming.current.length && queue.length) {
@@ -66,7 +82,7 @@ export default function Reading() {
         setPosts([]);
         setIndex(0);
       } else {
-        const history = [...posts.filter(p=>p._id!==post._id).slice(-19),post];
+        const history = [...posts.slice(-19),post];
         setPosts(history);
         setIndex(history.length-1);
       }
@@ -99,10 +115,47 @@ export default function Reading() {
 
   const post = posts[index];
   const loading = state === 'loading' || state === 'waiting';
+  const firstId = posts[0]?._id;
+  useEffect(()=>{
+    if (!firstId || index > 1 || previousBatch.current?.id === firstId) return;
+    const request = API.get('/posts/reading/previous/'+firstId, {timeout:6000})
+      .then(({data})=>data.posts).catch(()=>null);
+    previousBatch.current = {id:firstId, request};
+  },[firstId,index]);
+
+  async function loadPrevious() {
+    if (pending.current) return;
+    pending.current = true;
+    setState('loading');
+    setReverseError(false);
+    try {
+      const batch = previousBatch.current;
+      const older = batch?.id === firstId ? await batch.request :
+        (await API.get('/posts/reading/previous/'+firstId)).data.posts;
+      previousBatch.current = null;
+      if (!older) throw new Error('Previous posts unavailable');
+      if (older.length) {
+        const history = [...older.slice().reverse(), ...posts];
+        if (history.length > 20) forwardPages.current.push(history.slice(20).map(p=>p._id));
+        setPosts(history.slice(0,20));
+        setIndex(older.length - 1);
+      }
+      setState('ready');
+    } catch {
+      setReverseError(true);
+      setState('error');
+    } finally {
+      pending.current = false;
+    }
+  }
+
   function move(step) {
-    if (loading || !post || index + step < 0) return;
+    if (loading || !post) return;
+    setReverseError(false);
+    if (state === 'error') setState('ready');
     panel.current.style.setProperty('--entry',step > 0 ? '16px' : '-16px');
-    if (index + step < posts.length) setIndex(index + step);
+    if (index + step < 0) loadPrevious();
+    else if (index + step < posts.length) setIndex(index + step);
     else loadNext();
   }
 
@@ -157,7 +210,7 @@ export default function Reading() {
     </div>
     {post && <>
       <button type="button" className="reading-arrow previous" aria-label="Previous post"
-        disabled={loading || index === 0} onClick={()=>move(-1)}>
+        disabled={loading} onClick={()=>move(-1)}>
         <ChevronLeft aria-hidden="true" size={22} strokeWidth={3.5} />
       </button>
       <button type="button" className="reading-arrow next" aria-label="Next post"
@@ -169,7 +222,7 @@ export default function Reading() {
       {post && <Piece key={post._id} post={post} />}
       {!post && loading && <p className="reading-status">Loading writing…</p>}
       {state==='empty' && <p className="reading-status">Share the first piece with your community.</p>}
-      {state==='error' && <button className="read-toggle" onClick={loadNext}>Retry loading writing</button>}
+      {state==='error' && <button className="read-toggle" onClick={reverseError ? loadPrevious : loadNext}>Retry loading writing</button>}
     </div>
   </section>;
 }
@@ -178,14 +231,16 @@ function Piece({post}) {
   const text = post.content || '';
   const excerpt = text.slice(0,320).split('\n').slice(0,6).join('\n');
   return <article>
+    <div className="reading-content" tabIndex={0}>
     <h2>{post.title || post.tags?.[0] || 'Untitled'}</h2>
-    {post.type === 'image' && <a href={post.fileUrl} target="_blank" rel="noreferrer">
+    {post.type === 'image' && <a className="reading-media" href={post.fileUrl} target="_blank" rel="noreferrer">
       <img className="reading-image" src={post.fileUrl} alt={post.title || 'Image post'} />
     </a>}
     {post.type === 'pdf' && <a className="read-toggle" href={post.fileUrl} target="_blank" rel="noreferrer">Read PDF ↗</a>}
     {text && <div className="verse">{expanded ? text : excerpt + (excerpt.length < text.length ? '…' : '')}</div>}
     {excerpt.length < text.length && <button className="read-toggle" aria-expanded={expanded}
       onClick={()=>setExpanded(!expanded)}>{expanded ? 'Show less' : 'Continue reading'}</button>}
+    </div>
     <div className="reading-byline">
       {post.author && <Link to={'/user/'+post.author._id}>— {post.author.penName || post.author.firstName}</Link>}
       <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</time>
