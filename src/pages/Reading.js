@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import API from '../utils/api';
+import { Comments, EditText } from '../components/TextActions';
 
 function warmImages(posts) {
   for (const post of posts) {
@@ -161,6 +162,7 @@ export default function Reading() {
 
   function startSwipe(e) {
     dragged.current = false;
+    if (e.target.closest('button')) return;
     if (!e.isPrimary || e.button !== 0 || loading || !post) return;
     gesture.current = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp};
     e.target.setPointerCapture(e.pointerId);
@@ -207,6 +209,15 @@ export default function Reading() {
     }}>
     <div className="reading-top">
       <h1>Latest writing</h1>
+      {post && <div style={{display:'flex',gap:8}}>
+        <EditText key={post._id} post={post} saved={updated=>{
+          const replace = p=>p._id===updated._id ? updated : p;
+          setPosts(old=>old.map(replace));
+          upcoming.current = upcoming.current.map(replace);
+          previousBatch.current = null;
+        }}/>
+        <Comments id={post._id}/>
+      </div>}
     </div>
     {post && <>
       <button type="button" className="reading-arrow previous" aria-label="Previous post"

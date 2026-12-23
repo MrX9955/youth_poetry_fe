@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import PageLayout from '../components/PageLayout';
+import { EditText } from '../components/TextActions';
 import { getMyPosts, getMyVideos, deletePost, deleteVideo } from '../utils/api';
 
 const TABS = [
@@ -76,6 +77,10 @@ export default function MyFilesPage() {
 
     if (selected.type === 'text') return (
       <div style={{ padding: 28, height: '100%', overflowY: 'auto' }}>
+        <EditText post={selected} saved={updated=>{
+          setSelected(updated);
+          setPosts(old=>old.map(p=>p._id===updated._id ? updated : p));
+        }}/>
         {selected.title && <h3 style={{ fontFamily: 'Cinzel, serif', fontSize: 20, color: 'var(--deep-purple)', marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid var(--gray-100)' }}>{selected.title}</h3>}
         {selected.tags?.length > 0 && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 16 }}>

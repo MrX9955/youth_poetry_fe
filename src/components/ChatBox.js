@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getConversation, sendMessage } from '../utils/api';
+import { EditText } from './TextActions';
+import toast from 'react-hot-toast';
 
 const COLORS = ['#5b21b6', '#7c3aed', '#6d28d9', '#4c1d95'];
 
@@ -21,6 +23,9 @@ export default function ChatBox({ user: other, onClose }) {
   const [text, setText]       = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [more, setMore] = useState(false);
+  const [paging, setPaging] = useState(false);
+  const hasHistory = useRef(false);
   const bottomRef = useRef(null);
   const inputRef  = useRef(null);
   const pollRef   = useRef(null);
@@ -28,7 +33,15 @@ export default function ChatBox({ user: other, onClose }) {
   const load = useCallback(async () => {
     try {
       const res = await getConversation(other._id);
-      setMsgs(res.data.messages || []);
+      const latest = res.data.messages || [];
+      if (!hasHistory.current) setMore(res.data.more);
+      setMsgs(old=>{
+        const merged = new Map(old.map(m=>[m._id,m]));
+        for (const m of latest) {
+          if ((merged.get(m._id)?.editedAt || '') <= (m.editedAt || '')) merged.set(m._id,m);
+        }
+        return [...merged.values()];
+      });
     } catch {
       // silent
     } finally {
@@ -43,10 +56,21 @@ export default function ChatBox({ user: other, onClose }) {
     return () => clearInterval(pollRef.current);
   }, [load]);
 
-  // Scroll to bottom when messages update
+  async function older() {
+    setPaging(true);
+    try {
+      const {data} = await getConversation(other._id, msgs[0]._id);
+      hasHistory.current = true;
+      setMore(data.more);
+      setMsgs(old=>[...data.messages,...old]);
+    } catch { toast.error('Could not load earlier messages.'); }
+    finally { setPaging(false); }
+  }
+
+  const newestId = msgs[msgs.length-1]?._id;
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [msgs]);
+  }, [newestId]);
 
   // Focus input on open
   useEffect(() => { inputRef.current?.focus(); }, []);
@@ -69,7 +93,7 @@ export default function ChatBox({ user: other, onClose }) {
     try {
       const res = await sendMessage(other._id, trimmed);
       // Replace optimistic with real
-      setMsgs(prev => prev.map(m => m._id === optimistic._id ? res.data.message : m));
+      setMsgs(prev => [...prev.filter(m=>m._id!==optimistic._id && m._id!==res.data.message._id),res.data.message]);
     } catch {
       // Remove optimistic on failure
       setMsgs(prev => prev.filter(m => m._id !== optimistic._id));
@@ -115,6 +139,9 @@ export default function ChatBox({ user: other, onClose }) {
 
       {/* Messages */}
       <div style={S.messages}>
+        {more && <button type="button" disabled={paging} onClick={older}>
+          {paging ? 'Loading…' : 'Earlier messages'}
+        </button>}
         {loading && (
           <div style={{ textAlign: 'center', padding: '20px 0', color: 'var(--text-muted)', fontSize: 12 }}>
             Loading...
@@ -141,7 +168,10 @@ export default function ChatBox({ user: other, onClose }) {
                 <span style={S.bubbleTime}>
                   {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   {m._optimistic && ' ·'}
+                  {m.editedAt && ' · Edited'}
                 </span>
+                {isMine && !m._optimistic && <EditText message={m}
+                  saved={updated=>setMsgs(old=>old.map(item=>item._id===updated._id ? updated : item))}/>}
               </div>
             </div>
           );
@@ -230,7 +260,7 @@ const S = {
     padding: '8px 12px', border: '1px solid var(--gray-100)',
     display: 'flex', flexDirection: 'column', gap: 3,
   },
-  bubbleText: { fontSize: 13, lineHeight: 1.5, wordBreak: 'break-word' },
+  bubbleText: { fontSize: 13, lineHeight: 1.5, wordBreak: 'break-word', whiteSpace: 'pre-wrap' },
   bubbleTime: { fontSize: 10, opacity: 0.6, alignSelf: 'flex-end' },
 
   inputRow: {

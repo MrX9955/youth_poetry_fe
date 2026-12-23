@@ -66,7 +66,7 @@ export const toggleVideoLike = (id) => API.put(`/videos/${id}/like`);
 
 // Messages
 export const getInbox          = ()             => API.get('/messages');
-export const getConversation   = (userId)       => API.get(`/messages/${userId}`);
+export const getConversation   = (userId, before) => API.get(`/messages/${userId}`, {params:{before}});
 export const sendMessage       = (userId, text) => API.post(`/messages/${userId}`, { text });
 export const submitFeedback = (data) => API.post('/feedback', data);
 export const submitReport = (data) => API.post('/report', data);

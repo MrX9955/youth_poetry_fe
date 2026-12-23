@@ -1,0 +1,28 @@
+.text-action, .poetry-home .text-action {
+  display:inline-flex; align-items:center; gap:5px; color:inherit; background:transparent;
+  border:none; padding:4px; min-height:30px; cursor:pointer; font:600 13px Inter,sans-serif;
+}
+.text-action:hover { text-decoration:underline; }
+.reading .text-action { color:#ffdc95; }
+.text-dialog {
+  width:min(520px,94vw); max-height:90dvh; margin:auto; padding:22px;
+  border:none; border-radius:18px; color:#2b1645; background:white;
+  box-shadow:0 18px 80px #1c063445; overflow:auto; overscroll-behavior:contain;
+}
+.text-dialog::backdrop { background:#19062d80; }
+.text-dialog header,.text-dialog footer { display:flex; align-items:center; gap:14px; }
+.text-dialog header { justify-content:space-between; margin-bottom:16px; }
+.text-dialog header h2 { font:400 23px var(--font-alike); }
+.text-dialog footer { justify-content:flex-end; }
+.text-dialog button:not(.btn) { color:#5923a5; background:none; border:none; padding:6px; cursor:pointer; }
+.text-dialog form { display:grid; gap:14px; margin-top:10px; }
+.text-dialog input,.text-dialog textarea {
+  display:block; width:100%; border:1px solid #d6cae5; border-radius:10px;
+  padding:12px; font:400 16px/1.5 system-ui,sans-serif; color:#241937; background:#fcfaff;
+}
+.text-dialog textarea { resize:vertical; max-height:45dvh; }
+.text-dialog [role=alert] { color:#a31c37; }
+.text-thread { max-height:40dvh; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
+.text-thread article { border-bottom:1px solid #efeafa; padding:10px 0; }
+.text-thread article p { white-space:pre-wrap; margin-top:5px; }
+.text-thread .text-action { float:right; }

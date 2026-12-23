@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getUserProfile, toggleFollow, togglePostLike } from '../utils/api';
 import PageLayout from '../components/PageLayout';
+import { Comments, EditText } from '../components/TextActions';
 
 const AVATAR_COLORS = ['#5b21b6', '#7c3aed', '#6d28d9', '#4c1d95'];
 
@@ -34,7 +35,7 @@ function Avatar({ user, size = 80 }) {
   return <div style={style}>{getInitials(user)}</div>;
 }
 
-function PostCard({ post, myId }) {
+function PostCard({ post, myId, saved }) {
   const [liked, setLiked]   = useState(post.likes?.some(id => id === myId || id?._id === myId));
   const [likes, setLikes]   = useState(post.likes?.length || 0);
   const [liking, setLiking] = useState(false);
@@ -95,7 +96,8 @@ function PostCard({ post, myId }) {
           <i className={liked ? 'fa-solid fa-heart' : 'fa-regular fa-heart'} />
           {likes > 0 && <span>{likes}</span>}
         </button>
-        <button style={S.actionBtn}><i className="fa-regular fa-comment" /></button>
+        <Comments id={post._id}/>
+        <EditText post={post} saved={saved}/>
         <button style={S.actionBtn}><i className="fa-solid fa-share-nodes" /></button>
         <button style={{ ...S.actionBtn, marginLeft: 'auto' }}><i className="fa-regular fa-bookmark" /></button>
       </div>
@@ -224,7 +226,8 @@ export default function UserProfilePage() {
           </div>
         ) : activeTab === 'posts' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {posts.map(p => <PostCard key={p._id} post={p} myId={myId} />)}
+            {posts.map(p => <PostCard key={p._id} post={p} myId={myId}
+              saved={updated=>setPosts(old=>old.map(item=>item._id===updated._id ? updated : item))} />)}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -241,7 +244,7 @@ export default function UserProfilePage() {
                 {v.description && <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 8 }}>{v.description}</p>}
                 <div style={S.actions}>
                   <button style={S.actionBtn}><i className="fa-regular fa-heart" />{v.likes?.length > 0 && <span>{v.likes.length}</span>}</button>
-                  <button style={S.actionBtn}><i className="fa-regular fa-comment" /></button>
+                  <Comments id={v._id} video/>
                   <button style={S.actionBtn}><i className="fa-solid fa-share-nodes" /></button>
                   <button style={{ ...S.actionBtn, marginLeft: 'auto' }}><i className="fa-regular fa-bookmark" /></button>
                 </div>
