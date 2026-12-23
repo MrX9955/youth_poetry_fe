@@ -21,6 +21,10 @@
   gap: clamp(14px, 1.5vw, 24px);
 }
 .poetry-grid > :only-child { grid-column: 1/-1; }
+.poetry-grid .reading-content,
+.poetry-grid .poet-list {
+  overscroll-behavior-y: contain;
+}
 .poetry-grid > .poetry-panel {
   display: flex;
   flex-direction: column;

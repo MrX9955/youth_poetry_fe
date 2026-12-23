@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { getUsers, getFollowing, toggleFollow } from '../utils/api';
@@ -25,6 +25,26 @@ export default function HomePage() {
   const [pending, setPending] = useState({});
   const [chatUser, setChatUser] = useState(null);
   const [limit, setLimit] = useState(6);
+  const grid = useRef(null);
+
+  useEffect(() => {
+    const cards = grid.current;
+    // Keep native scrolling in the lists. Route wheel input over card edges
+    // and headings to the same list, including when it has nothing to scroll.
+    function scrollCard(event) {
+      if (!event.deltaY || event.ctrlKey || event.metaKey || !event.cancelable) return;
+      const card = event.target.closest('.poetry-grid > section');
+      if (!card) return;
+      const content = card.querySelector('.reading-content, .poet-list');
+      if (content?.contains(event.target) && content.scrollHeight > content.clientHeight) return;
+      event.preventDefault();
+      if (!content) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? content.clientHeight : 1;
+      content.scrollTop += event.deltaY * unit;
+    }
+    cards.addEventListener('wheel', scrollCard, { passive: false });
+    return () => cards.removeEventListener('wheel', scrollCard);
+  }, []);
 
   const loadUsers = useCallback(async () => {
     setStatus('loading');
@@ -78,7 +98,7 @@ export default function HomePage() {
               </div>
             </section>
           )}
-          <div className="poetry-grid">
+          <div className="poetry-grid" ref={grid}>
             <Reading />
             {status === 'ready' && <>
               <section className="poetry-panel conversations" id="messages" tabIndex={-1}>
