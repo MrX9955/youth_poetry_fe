@@ -53,7 +53,7 @@ export const getAllPosts = (params) => API.get('/posts', { params });
 export const getMyPosts = (params) => API.get('/posts/my', { params });
 export const getPost = (id) => API.get(`/posts/${id}`);
 export const updatePost = (id, data) => API.put(`/posts/${id}`, data);
-export const deletePost = (id) => API.delete(`/posts/${id}`);
+export const deletePost = (id, pageIds) => API.delete(`/posts/${id}`, pageIds ? { data: { pageIds } } : {});
 export const togglePostLike = (id) => API.put(`/posts/${id}/like`);
 
 // Videos

@@ -33,7 +33,7 @@ export default function MyFilesPage() {
     setLoading(true); setSelected(null);
     try {
       if (tab !== 'video') {
-        const { data } = await getMyPosts({ type: tab });
+        const { data } = await getMyPosts({ type: tab, group: tab === 'text' ? 'poem' : undefined });
         setPosts(data.posts);
       } else {
         const { data } = await getMyVideos();
@@ -45,14 +45,15 @@ export default function MyFilesPage() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleDelete = async (id) => {
+  const handleDelete = async ({ _id: id, pageIds, title }) => {
+    if (pageIds && !window.confirm(`Delete the entire poem “${title || 'Untitled'}” including all ${pageIds.length} original pages? This cannot be undone.`)) return;
     setDeleting(id);
     try {
       if (tab === 'video') {
         await deleteVideo(id);
         setVideos(v => v.filter(x => x._id !== id));
       } else {
-        await deletePost(id);
+        await deletePost(id, pageIds);
         setPosts(p => p.filter(x => x._id !== id));
       }
       if (selected?._id === id) setSelected(null);
@@ -141,7 +142,7 @@ export default function MyFilesPage() {
           <div style={{ background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--gray-100)', overflow: 'hidden', boxShadow: 'var(--shadow-xs)' }}>
             <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--gray-100)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
-                {items.length} {currentTab?.label}
+                {items.length} {tab === 'text' && items.length === 1 ? 'Poem' : currentTab?.label}
               </span>
               <button className="btn btn-ghost btn-sm" onClick={fetchData} style={{ padding: '4px 8px', fontSize: 11 }}>
                 <i className="fa-solid fa-rotate"></i>
@@ -182,7 +183,7 @@ export default function MyFilesPage() {
                       </span>
                     </div>
                     <button
-                      onClick={e => { e.stopPropagation(); handleDelete(item._id); }}
+                      onClick={e => { e.stopPropagation(); handleDelete(item); }}
                       disabled={deleting === item._id}
                       style={{ background: 'none', border: 'none', color: 'var(--gray-300)', cursor: 'pointer', padding: '2px 4px', borderRadius: 4, fontSize: 12, flexShrink: 0, transition: 'color 0.15s' }}
                       onMouseEnter={e => e.currentTarget.style.color = 'var(--red)'}
