@@ -227,9 +227,7 @@ export default function Reading() {
   </section>;
 }
 function Piece({post}) {
-  const [expanded,setExpanded] = useState(false);
   const text = post.content || '';
-  const excerpt = text.slice(0,320).split('\n').slice(0,6).join('\n');
   return <article>
     <div className="reading-content" tabIndex={0}>
     <h2>{post.title || post.tags?.[0] || 'Untitled'}</h2>
@@ -237,9 +235,7 @@ function Piece({post}) {
       <img className="reading-image" src={post.fileUrl} alt={post.title || 'Image post'} />
     </a>}
     {post.type === 'pdf' && <a className="read-toggle" href={post.fileUrl} target="_blank" rel="noreferrer">Read PDF ↗</a>}
-    {text && <div className="verse">{expanded ? text : excerpt + (excerpt.length < text.length ? '…' : '')}</div>}
-    {excerpt.length < text.length && <button className="read-toggle" aria-expanded={expanded}
-      onClick={()=>setExpanded(!expanded)}>{expanded ? 'Show less' : 'Continue reading'}</button>}
+    {text && <div className="verse">{text}</div>}
     </div>
     <div className="reading-byline">
       {post.author && <Link to={'/user/'+post.author._id}>— {post.author.penName || post.author.firstName}</Link>}

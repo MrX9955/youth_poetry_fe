@@ -5,28 +5,6 @@ import { useAuth } from '../context/AuthContext';
 import PageLayout from '../components/PageLayout';
 import { createTextPost } from '../utils/api';
 
-/** Split text into pages of `linesPerPage` visual lines. */
-function paginateContent(text, linesPerPage = 15) {
-  const lines = text.split('\n');
-  const pages = [];
-  let current = [];
-  let usedLines = 0;
-
-  for (const line of lines) {
-    const visualLines = line.length === 0 ? 1 : Math.ceil(line.length / 42);
-    if (usedLines + visualLines > linesPerPage && current.length > 0) {
-      pages.push(current.join('\n'));
-      current = [line];
-      usedLines = visualLines;
-    } else {
-      current.push(line);
-      usedLines += visualLines;
-    }
-  }
-  if (current.length > 0) pages.push(current.join('\n'));
-  return pages.length > 0 ? pages : [''];
-}
-
 export default function WriteTextPage() {
   const {user} = useAuth();
   const draftKey = 'yp_draft_'+user._id;
@@ -37,9 +15,6 @@ export default function WriteTextPage() {
   const [loading,      setLoading]      = useState(false);
   const [saved,        setSaved]        = useState(false);
   const [charCount,    setCharCount]    = useState(0);
-  const [previewPage,  setPreviewPage]  = useState(1);
-  const [loadingLabel, setLoadingLabel] = useState('');
-
   // Load draft
   useEffect(() => {
     const d = localStorage.getItem(draftKey);
@@ -58,9 +33,6 @@ export default function WriteTextPage() {
     setContent(val);
     setCharCount(val.length);
     setSaved(false);
-    // Clamp preview page
-    const pages = paginateContent(val);
-    setPreviewPage(p => Math.min(p, pages.length));
   };
 
   const handleSave = () => {
@@ -73,35 +45,19 @@ export default function WriteTextPage() {
   const handleSubmit = async () => {
     if (!content.trim()) return toast.error('Please write something first');
     setLoading(true);
-    const pages = paginateContent(content);
-    const M = pages.length;
-    let i = 0;
     try {
-      for (; i < M; i++) {
-        setLoadingLabel(M > 1 ? `Publishing page ${i + 1} of ${M}...` : 'Publishing...');
-        const pageTitle = M === 1
-          ? title
-          : title
-            ? `${title} (Page ${i + 1} of ${M})`
-            : `(Page ${i + 1} of ${M})`;
-        await createTextPost({ title: pageTitle, content: pages[i], tags: [kind, tags].filter(Boolean).join(',') });
-      }
-      toast.success(M > 1 ? `Published ${M} pages! 🪶` : 'Published! 🪶');
-      setTitle(''); setContent(''); setTags(''); setCharCount(0); setPreviewPage(1);
+      await createTextPost({ title, content, tags: [kind, tags].filter(Boolean).join(',') });
+      toast.success('Published! 🪶');
+      setTitle(''); setContent(''); setTags(''); setCharCount(0);
       localStorage.removeItem(draftKey);
     } catch (err) {
-      toast.error(`Failed on page ${i + 1} of ${M}: ${err.response?.data?.message || 'Network error'}`);
+      toast.error(err.response?.data?.message || 'Could not publish. Please try again.');
     } finally {
       setLoading(false);
-      setLoadingLabel('');
     }
   };
 
   const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
-  const pages     = paginateContent(content);
-  const M         = pages.length;
-  const clampedPage = Math.min(Math.max(previewPage, 1), M);
-  const previewText = pages[clampedPage - 1] || '';
 
   return (
     <PageLayout title="Write a piece" icon="fa-solid fa-pen-nib">
@@ -218,11 +174,6 @@ export default function WriteTextPage() {
               <span style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <i className="fa-solid fa-text-width" style={{ fontSize: 10 }}></i> {charCount} characters
               </span>
-              {M > 1 && (
-                <span style={{ fontSize: 12, color: 'var(--purple)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <i className="fa-solid fa-book-open" style={{ fontSize: 10 }}></i> {M} pages
-                </span>
-              )}
             </div>
             {saved && (
               <motion.span
@@ -253,8 +204,8 @@ export default function WriteTextPage() {
               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             >
               {loading
-                ? <><i className="fa-solid fa-spinner fa-spin"></i> {loadingLabel || 'Publishing...'}</>
-                : <><i className="fa-solid fa-paper-plane"></i> Publish{M > 1 ? ` (${M} pages)` : ''}</>
+                ? <><i className="fa-solid fa-spinner fa-spin"></i> Publishing...</>
+                : <><i className="fa-solid fa-paper-plane"></i> Publish</>
               }
             </motion.button>
           </div>
@@ -285,7 +236,7 @@ export default function WriteTextPage() {
                 marginBottom: 14,
                 flexShrink: 0,
               }}>
-                {title}{M > 1 ? ` — Page ${clampedPage}` : ''}
+                {title}
               </div>
             )}
             <div style={{
@@ -295,36 +246,14 @@ export default function WriteTextPage() {
               color: 'var(--text-primary)',
               whiteSpace: 'pre-wrap',
               flex: 1,
-              overflow: 'hidden',
+              overflowY: 'auto', overflowWrap: 'anywhere',
             }}>
-              {previewText || (
+              {content || (
                 <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Your poem will appear here…</span>
               )}
             </div>
           </div>
 
-          {/* Page navigation */}
-          {M > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={() => setPreviewPage(p => Math.max(1, p - 1))}
-                disabled={clampedPage <= 1}
-              >
-                ← Prev
-              </button>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)', minWidth: 90, textAlign: 'center' }}>
-                Page {clampedPage} of {M}
-              </span>
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={() => setPreviewPage(p => Math.min(M, p + 1))}
-                disabled={clampedPage >= M}
-              >
-                Next →
-              </button>
-            </div>
-          )}
         </div>
 
       </div>
